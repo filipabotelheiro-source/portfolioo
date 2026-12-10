@@ -1,80 +1,266 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hydroscape — Experiência AR 2</title>
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-<style>
-  body { margin: 0; overflow: hidden; }
-  #voltar { position: fixed; top: 16px; left: 16px; z-index: 10; padding: 10px 20px; background: rgba(98,43,28,.9); color: #f7f3e7; text-decoration: none; border-radius: 999px; font-family: Arial, sans-serif; }
-  #dica { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10; padding: 10px 18px; background: rgba(98,43,28,.9); color: #f7f3e7; font-family: Arial, sans-serif; border-radius: 999px; text-align: center; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hydroscape — Experiência AR 2</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    a-scene, .a-canvas {
+      touch-action: none;
+    }
+
+    .barra-topo {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .botao-voltar,
+    .botao-repetir {
+      pointer-events: auto;
+      touch-action: manipulation;
+      background: rgba(98, 43, 28, 0.85);
+      color: #f7f3e7;
+      border: 1px solid rgba(247, 243, 231, 0.4);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+
+    .painel-instrucao {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86%;
+      max-width: 340px;
+      background: rgba(98, 43, 28, 0.88);
+      border: 1px solid rgba(247, 243, 231, 0.3);
+      border-radius: 16px;
+      padding: 12px 16px;
+      text-align: center;
+      color: #f7f3e7;
+      z-index: 1000;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .painel-instrucao h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .painel-instrucao p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+  </style>
 </head>
 <body>
-<a id="voltar" href="../Hydorscape.html">← Voltar</a>
-<div id="dica">Aponta a câmara para a imagem no telemóvel</div>
+  <header class="barra-topo">
+    <a id="voltar" class="botao-voltar" href="../Hydorscape.html">← Voltar ao portefólio</a>
+    <button id="botao-repetir" class="botao-repetir" type="button">Repetir</button>
+  </header>
 
-<a-scene mindar-image="imageTargetSrc: ./alvo2.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-  <a-entity id="alvo" mindar-image-target="targetIndex: 0">
-    <a-entity id="camadas"></a-entity>
-  </a-entity>
-</a-scene>
+  <div class="painel-instrucao" id="dica">
+    <h2>Experiência AR 2</h2>
+    <p id="texto-estado">Aponta a câmara para o alvo 2 impresso.</p>
+  </div>
 
-<script>
-  const FICHEIROS = [];
-  for (let i = 1; i <= 13; i++) FICHEIROS.push('p' + String(i).padStart(2, '0') + '.png');
+  <a-scene
+    mindar-image="imageTargetSrc: ./alvo2.mind; filterMinCF: 0.0001; filterBeta: 0.005;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity id="alvo" mindar-image-target="targetIndex: 0">
+      <a-entity id="camadas" position="0 0 0" scale="1 1 1"></a-entity>
+    </a-entity>
+  </a-scene>
 
-  const ALTURA = 1.4;
-  const INTERVALO = 350;
-  const DURACAO = 600;
+  <script>
+    const FICHEIROS = [];
+    for (let i = 1; i <= 13; i++) {
+      FICHEIROS.push('p' + String(i).padStart(2, '0') + '.png');
+    }
 
-  const alvo = document.getElementById('alvo');
-  const grupo = document.getElementById('camadas');
-  const dica = document.getElementById('dica');
-  const camadas = [];
-  let timers = [];
+    const ALTURA = 1.4;
+    const INTERVALO = 350;
+    const DURACAO = 600;
 
-  const base = new Image();
-  base.onload = () => {
-    const largura = ALTURA * (base.naturalWidth / base.naturalHeight);
-    FICHEIROS.forEach((f, i) => {
-      const el = document.createElement('a-image');
-      el.setAttribute('src', f);
-      el.setAttribute('width', largura);
-      el.setAttribute('height', ALTURA);
-      el.setAttribute('material', 'opacity: 0; transparent: true; alphaTest: 0.01');
-      el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
-      grupo.appendChild(el);
-      camadas.push(el);
-    });
-  };
-  base.onerror = () => { dica.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).'; };
-  base.src = FICHEIROS[0];
+    const alvo = document.getElementById('alvo');
+    const grupo = document.getElementById('camadas');
+    const dica = document.getElementById('dica');
+    const textoEstado = document.getElementById('texto-estado');
+    const botaoRepetir = document.getElementById('botao-repetir');
 
-  function mostrar() {
-    camadas.forEach((el, i) => {
+    const camadas = [];
+    let timers = [];
+    let alvoVisivel = false;
+    let camadasProntas = false;
+
+    const base = new Image();
+    base.onload = () => {
+      const largura = ALTURA * (base.naturalWidth / base.naturalHeight);
+      FICHEIROS.forEach((f, i) => {
+        const el = document.createElement('a-image');
+        el.setAttribute('src', f);
+        el.setAttribute('width', largura);
+        el.setAttribute('height', ALTURA);
+        el.setAttribute('material', 'opacity: 0; transparent: true; alphaTest: 0.01; depthWrite: false; side: double');
+        el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
+        grupo.appendChild(el);
+        camadas.push(el);
+      });
+      camadasProntas = true;
+      if (alvoVisivel) {
+        reiniciar();
+        mostrar();
+      }
+    };
+    base.onerror = () => {
+      textoEstado.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).';
+    };
+    base.src = FICHEIROS[0];
+
+    function mostrar() {
+      if (!camadasProntas) return;
+      textoEstado.textContent = 'Alvo detetado! A apresentar o diagrama...';
+      camadas.forEach((el, i) => {
+        timers.push(setTimeout(() => {
+          const z = 0.01 + i * 0.002;
+          el.setAttribute('animation__fade', {
+            property: 'material.opacity',
+            from: 0,
+            to: 1,
+            dur: DURACAO,
+            easing: 'easeOutQuad'
+          });
+          el.setAttribute('animation__desce', {
+            property: 'position',
+            from: '0 0.25 ' + z,
+            to: '0 0 ' + z,
+            dur: DURACAO,
+            easing: 'easeOutCubic'
+          });
+        }, i * INTERVALO));
+      });
       timers.push(setTimeout(() => {
-        const z = 0.01 + i * 0.002;
-        el.setAttribute('animation__fade', { property: 'material.opacity', from: 0, to: 1, dur: DURACAO, easing: 'easeOutQuad' });
-        el.setAttribute('animation__desce', { property: 'position', from: '0 0.25 ' + z, to: '0 0 ' + z, dur: DURACAO, easing: 'easeOutCubic' });
-      }, i * INTERVALO));
-    });
-  }
+        dica.style.display = 'none';
+      }, FICHEIROS.length * INTERVALO + DURACAO));
+    }
 
-  function reiniciar() {
-    timers.forEach(clearTimeout); timers = [];
-    camadas.forEach(el => {
-      el.removeAttribute('animation__fade');
-      el.removeAttribute('animation__desce');
-      el.setAttribute('material', 'opacity', 0);
-    });
-  }
+    function reiniciar() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      camadas.forEach((el, i) => {
+        el.removeAttribute('animation__fade');
+        el.removeAttribute('animation__desce');
+        el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
+        el.setAttribute('material', 'opacity', 0);
+      });
+    }
 
-  alvo.addEventListener('targetFound', () => { dica.style.display = 'none'; reiniciar(); mostrar(); });
-  alvo.addEventListener('targetLost', () => { dica.style.display = 'block'; reiniciar(); });
-</script>
+    alvo.addEventListener('targetFound', () => {
+      alvoVisivel = true;
+      reiniciar();
+      mostrar();
+    });
+
+    alvo.addEventListener('targetLost', () => {
+      alvoVisivel = false;
+      dica.style.display = 'block';
+      textoEstado.textContent = 'Aponta a câmara para o alvo 2 impresso.';
+      reiniciar();
+    });
+
+    if (botaoRepetir) {
+      botaoRepetir.addEventListener('click', () => {
+        if (!alvoVisivel) {
+          dica.style.display = 'block';
+          textoEstado.textContent = 'Aponta primeiro para o alvo 2 impresso.';
+          return;
+        }
+        dica.style.display = 'block';
+        reiniciar();
+        mostrar();
+      });
+    }
+
+    // Zoom com 2 dedos no diagrama
+    let pinchAtivo = false;
+    let distanciaInicial = 0;
+    let zoomAtual = 1;
+    let zoomInicial = 1;
+    const ZOOM_MIN = 0.5;
+    const ZOOM_MAX = 4.0;
+
+    function distanciaDedos(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    document.addEventListener('gesturestart', (e) => {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
+      if (e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        pinchAtivo = true;
+        distanciaInicial = distanciaDedos(e.touches[0], e.touches[1]);
+        zoomInicial = zoomAtual;
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        const novaDist = distanciaDedos(e.touches[0], e.touches[1]);
+        if (!pinchAtivo) {
+          pinchAtivo = true;
+          distanciaInicial = novaDist;
+          zoomInicial = zoomAtual;
+          return;
+        }
+        if (distanciaInicial > 0) {
+          zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * (novaDist / distanciaInicial)));
+          grupo.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
+        }
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', (e) => {
+      if (!e.touches || e.touches.length < 2) pinchAtivo = false;
+    });
+    document.addEventListener('touchcancel', () => { pinchAtivo = false; });
+  </script>
 </body>
 </html>
