@@ -14,11 +14,12 @@
       margin: 0;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: none;
       background: #000;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    a-scene {
+    a-scene, .a-canvas {
       touch-action: none;
     }
 
@@ -154,44 +155,72 @@
         var elYaw = document.getElementById('suporte-yaw');
         var ativo = false;
         var pinchAtivo = false;
+        var usouTouchPinch = false;
         var xInicial = 0;
         var yInicial = 0;
         var distanciaInicial = 0;
         var zoomAtual = 1;
         var zoomInicial = 1;
-        var ZOOM_MIN = 0.35;
-        var ZOOM_MAX = 4.0;
+        var gestureZoomInicial = 1;
+        var ZOOM_MIN = 0.3;
+        var ZOOM_MAX = 5.0;
 
         function distanciaEntreDedos(t1, t2) {
           return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
         }
 
-        window.addEventListener('gesturestart', function (e) {
+        function aplicarZoom(z) {
+          elPitch.object3D.scale.set(z, z, z);
+        }
+
+        document.addEventListener('gesturestart', function (e) {
           if (e.cancelable) e.preventDefault();
+          if (!usouTouchPinch) {
+            gestureZoomInicial = zoomAtual;
+          }
         }, { passive: false });
 
-        window.addEventListener('touchstart', function (e) {
+        document.addEventListener('gesturechange', function (e) {
+          if (e.cancelable) e.preventDefault();
+          if (usouTouchPinch) return;
+          if (typeof e.scale === 'number' && e.scale > 0) {
+            zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, gestureZoomInicial * e.scale));
+            aplicarZoom(zoomAtual);
+          }
+        }, { passive: false });
+
+        document.addEventListener('touchstart', function (e) {
           if (e.target && e.target.closest && e.target.closest('.botao-voltar')) return;
           if (e.touches.length === 1) {
             ativo = true;
             pinchAtivo = false;
             xInicial = e.touches[0].clientX;
             yInicial = e.touches[0].clientY;
-          } else if (e.touches.length === 2) {
+          } else if (e.touches.length >= 2) {
+            if (e.cancelable) e.preventDefault();
             ativo = false;
             pinchAtivo = true;
+            usouTouchPinch = true;
             distanciaInicial = distanciaEntreDedos(e.touches[0], e.touches[1]);
             zoomInicial = zoomAtual;
           }
-        }, { passive: true });
+        }, { passive: false });
 
-        window.addEventListener('touchmove', function (e) {
-          if (pinchAtivo && e.touches.length === 2) {
+        document.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 2) {
             if (e.cancelable) e.preventDefault();
             var novaDistancia = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            if (!pinchAtivo) {
+              ativo = false;
+              pinchAtivo = true;
+              usouTouchPinch = true;
+              distanciaInicial = novaDistancia;
+              zoomInicial = zoomAtual;
+              return;
+            }
             if (distanciaInicial > 0) {
               zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * (novaDistancia / distanciaInicial)));
-              elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
+              aplicarZoom(zoomAtual);
             }
             return;
           }
@@ -209,12 +238,18 @@
           }
         }, { passive: false });
 
-        function terminarToque() {
-          ativo = false;
-          pinchAtivo = false;
+        function terminarToque(e) {
+          if (!e.touches || e.touches.length === 0) {
+            ativo = false;
+            pinchAtivo = false;
+            usouTouchPinch = false;
+          } else if (e.touches.length === 1) {
+            pinchAtivo = false;
+            ativo = false;
+          }
         }
-        window.addEventListener('touchend', terminarToque);
-        window.addEventListener('touchcancel', terminarToque);
+        document.addEventListener('touchend', terminarToque);
+        document.addEventListener('touchcancel', terminarToque);
       }
     });
   </script>
