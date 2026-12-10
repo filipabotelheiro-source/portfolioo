@@ -147,25 +147,55 @@
       }
     });
 
-    // Mantém o modelo estático e permite rodar 360° na horizontal e vertical sem entortar (sem roll no eixo Z)
+    // Mantém o modelo estático, permite rodar 360° (1 dedo) e dar zoom (2 dedos) sem entortar
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var elPitch = this.el;
         var elYaw = document.getElementById('suporte-yaw');
         var ativo = false;
+        var pinchAtivo = false;
         var xInicial = 0;
         var yInicial = 0;
+        var distanciaInicial = 0;
+        var zoomAtual = 1;
+        var zoomInicial = 1;
+        var ZOOM_MIN = 0.35;
+        var ZOOM_MAX = 4.0;
+
+        function distanciaEntreDedos(t1, t2) {
+          return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+
+        window.addEventListener('gesturestart', function (e) {
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
 
         window.addEventListener('touchstart', function (e) {
           if (e.target && e.target.closest && e.target.closest('.botao-voltar')) return;
           if (e.touches.length === 1) {
             ativo = true;
+            pinchAtivo = false;
             xInicial = e.touches[0].clientX;
             yInicial = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            ativo = false;
+            pinchAtivo = true;
+            distanciaInicial = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            zoomInicial = zoomAtual;
           }
         }, { passive: true });
 
         window.addEventListener('touchmove', function (e) {
+          if (pinchAtivo && e.touches.length === 2) {
+            if (e.cancelable) e.preventDefault();
+            var novaDistancia = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            if (distanciaInicial > 0) {
+              zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * (novaDistancia / distanciaInicial)));
+              elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
+            }
+            return;
+          }
+
           if (!ativo || e.touches.length !== 1) return;
           if (e.cancelable) e.preventDefault();
           var deltaX = e.touches[0].clientX - xInicial;
@@ -179,8 +209,12 @@
           }
         }, { passive: false });
 
-        window.addEventListener('touchend', function () { ativo = false; });
-        window.addEventListener('touchcancel', function () { ativo = false; });
+        function terminarToque() {
+          ativo = false;
+          pinchAtivo = false;
+        }
+        window.addEventListener('touchend', terminarToque);
+        window.addEventListener('touchcancel', terminarToque);
       }
     });
   </script>
