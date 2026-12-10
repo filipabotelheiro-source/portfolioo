@@ -33,6 +33,13 @@
       pointer-events: none;
     }
 
+    .grupo-topo-direita {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
     .botao-voltar,
     .botao-centrar {
       pointer-events: auto;
@@ -40,7 +47,7 @@
       background: rgba(98, 43, 28, 0.85);
       color: #f7f3e7;
       border: 1px solid rgba(247, 243, 231, 0.4);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
@@ -83,14 +90,24 @@
   </style>
 
   <script>
+    var animacaoGrafico = {
+      alvoVisivel: false,
+      iniciar: null,
+      limpar: null
+    };
+
     // Atualiza o estado quando o alvo 2 é detetado ou perdido
     AFRAME.registerComponent('gestor-alvo-ar2', {
       init: function () {
         var texto = document.getElementById('texto-estado');
         this.el.addEventListener('targetFound', function () {
+          animacaoGrafico.alvoVisivel = true;
+          if (animacaoGrafico.iniciar) animacaoGrafico.iniciar();
           if (texto) texto.textContent = 'Alvo detetado! Roda com 1 dedo e dá zoom com 2.';
         });
         this.el.addEventListener('targetLost', function () {
+          animacaoGrafico.alvoVisivel = false;
+          if (animacaoGrafico.limpar) animacaoGrafico.limpar();
           if (texto) texto.textContent = 'Aponta a câmara para o alvo 2 impresso.';
         });
       }
@@ -131,31 +148,90 @@
       }
     });
 
-    // Compõe p01.png..p13.png num único PNG transparente flutuante (sem fundo, separado do mapa atrás)
+    // Compõe p01.png..p13.png num único PNG transparente flutuante e anima camada por camada
     AFRAME.registerComponent('montar-grafico-ar2', {
       init: function () {
         var el = this.el;
         var textoEstado = document.getElementById('texto-estado');
+        var botaoRepetir = document.getElementById('botao-repetir');
         var alturaGrafico = 0.95;
         var larguraGrafico = alturaGrafico * (1097 / 2389);
 
-        // Carregar p01..p13 e juntar num único CanvasTexture transparente nítido
         var carregadas = new Array(13);
         var prontas = 0;
+        var w = 820;
+        var h = 1785;
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        var texGrafico = null;
+        var animando = false;
+        var inicioAnimacao = 0;
+        var ultimoDesenho = 0;
+        var INTERVALO = 280;
+        var DURACAO = 500;
 
-        function construirTexturaUnica() {
-          var w = 1097;
-          var h = 2389;
-          var canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          var ctx = canvas.getContext('2d');
+        this._desenharFrame = function (agora) {
+          if (!animando || !texGrafico) return;
+          if (agora - ultimoDesenho < 30) return;
+          ultimoDesenho = agora;
+
+          var decorrido = agora - inicioAnimacao;
+          ctx.clearRect(0, 0, w, h);
+          var todasCompletas = true;
+
           for (var j = 0; j < 13; j++) {
+            var tInicio = j * INTERVALO;
+            var p = (decorrido - tInicio) / DURACAO;
+            if (p <= 0) {
+              todasCompletas = false;
+              continue;
+            }
+            if (p < 1) {
+              todasCompletas = false;
+            } else {
+              p = 1;
+            }
+            var ease = 1 - Math.pow(1 - p, 3);
+            var offsetY = -(1 - ease) * 65;
             if (carregadas[j]) {
-              ctx.drawImage(carregadas[j], 0, 0, w, h);
+              ctx.globalAlpha = ease;
+              ctx.drawImage(carregadas[j], 0, offsetY, w, h);
             }
           }
-          var texGrafico = new THREE.CanvasTexture(canvas);
+          ctx.globalAlpha = 1;
+          texGrafico.needsUpdate = true;
+
+          if (todasCompletas) {
+            animando = false;
+          }
+        };
+
+        animacaoGrafico.iniciar = function () {
+          if (!texGrafico) return;
+          ctx.clearRect(0, 0, w, h);
+          texGrafico.needsUpdate = true;
+          inicioAnimacao = performance.now();
+          ultimoDesenho = 0;
+          animando = true;
+        };
+
+        animacaoGrafico.limpar = function () {
+          animando = false;
+          if (!texGrafico) return;
+          ctx.clearRect(0, 0, w, h);
+          texGrafico.needsUpdate = true;
+        };
+
+        if (botaoRepetir) {
+          botaoRepetir.addEventListener('click', function () {
+            if (animacaoGrafico.iniciar) animacaoGrafico.iniciar();
+          });
+        }
+
+        function construirTexturaUnica() {
+          texGrafico = new THREE.CanvasTexture(canvas);
           if (THREE.SRGBColorSpace) {
             texGrafico.colorSpace = THREE.SRGBColorSpace;
           } else {
@@ -174,6 +250,10 @@
           var grafMesh = new THREE.Mesh(grafGeo, grafMat);
           grafMesh.position.set(0, 0, 0);
           el.object3D.add(grafMesh);
+
+          if (animacaoGrafico.alvoVisivel) {
+            animacaoGrafico.iniciar();
+          }
         }
 
         for (var i = 0; i < 13; i++) {
@@ -197,6 +277,11 @@
             };
             img.src = 'p' + String(idx + 1).padStart(2, '0') + '.png';
           })(i);
+        }
+      },
+      tick: function () {
+        if (this._desenharFrame) {
+          this._desenharFrame(performance.now());
         }
       }
     });
@@ -373,7 +458,10 @@
 <body>
   <header class="barra-topo">
     <a id="voltar" class="botao-voltar" href="../Hydorscape.html">← Voltar ao portefólio</a>
-    <button id="botao-centrar" class="botao-centrar" type="button">Centrar</button>
+    <div class="grupo-topo-direita">
+      <button id="botao-repetir" class="botao-centrar" type="button">Repetir</button>
+      <button id="botao-centrar" class="botao-centrar" type="button">Centrar</button>
+    </div>
   </header>
 
   <div class="painel-instrucao" id="dica">
