@@ -34,7 +34,7 @@
     }
 
     .botao-voltar,
-    .botao-repetir {
+    .botao-centrar {
       pointer-events: auto;
       touch-action: manipulation;
       background: rgba(98, 43, 28, 0.85);
@@ -81,11 +81,193 @@
       opacity: 0.9;
     }
   </style>
+
+  <script>
+    // Atualiza o estado quando o alvo 2 é detetado ou perdido
+    AFRAME.registerComponent('gestor-alvo-ar2', {
+      init: function () {
+        var texto = document.getElementById('texto-estado');
+        this.el.addEventListener('targetFound', function () {
+          if (texto) texto.textContent = 'Alvo detetado! Roda com 1 dedo e dá zoom com 2.';
+        });
+        this.el.addEventListener('targetLost', function () {
+          if (texto) texto.textContent = 'Aponta a câmara para o alvo 2 impresso.';
+        });
+      }
+    });
+
+    // Mantém o gráfico estático e permite rodar 360° (1 dedo) e mover/zoom (2 dedos) sem entortar
+    AFRAME.registerComponent('rodar-zoom-ar2', {
+      init: function () {
+        var elPitch = this.el;
+        var elYaw = document.getElementById('suporte-yaw');
+        var elPan = document.getElementById('suporte-pan');
+        var botaoCentrar = document.getElementById('botao-centrar');
+
+        var ativo = false;
+        var pinchAtivo = false;
+        var usouTouchPinch = false;
+        var xInicial = 0;
+        var yInicial = 0;
+        var midXInicial = 0;
+        var midYInicial = 0;
+        var distanciaInicial = 0;
+        var zoomAtual = 1;
+        var zoomInicial = 1;
+        var gestureZoomInicial = 1;
+        var panX = 0;
+        var panY = 0;
+        var ZOOM_MIN = 0.25;
+        var ZOOM_MAX = 15.0;
+
+        function distanciaEntreDedos(t1, t2) {
+          return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+
+        function fatorEcra() {
+          return 1 / Math.max(1, Math.min(window.innerWidth, window.innerHeight));
+        }
+
+        function atualizarTransform() {
+          var maxPan = 0.4 * zoomAtual + 0.4;
+          panX = Math.max(-maxPan, Math.min(maxPan, panX));
+          panY = Math.max(-maxPan, Math.min(maxPan, panY));
+          elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
+          if (elPan) {
+            elPan.object3D.position.set(panX, panY, 0);
+          }
+        }
+
+        function aplicarZoomNoPonto(novoZoom, clientX, clientY) {
+          var zAnterior = zoomAtual;
+          zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, novoZoom));
+          if (zAnterior > 0) {
+            var fator = fatorEcra();
+            var k = zoomAtual / zAnterior;
+            var px = (clientX - window.innerWidth * 0.5) * fator;
+            var py = -(clientY - window.innerHeight * 0.5) * fator;
+            panX = px - (px - panX) * k;
+            panY = py - (py - panY) * k;
+          }
+          atualizarTransform();
+        }
+
+        if (botaoCentrar) {
+          botaoCentrar.addEventListener('click', function () {
+            panX = 0;
+            panY = 0;
+            zoomAtual = 1;
+            atualizarTransform();
+            elPitch.object3D.rotation.set(0, 0, 0);
+            if (elYaw) {
+              elYaw.object3D.rotation.set(0, 0, 0);
+            }
+          });
+        }
+
+        document.addEventListener('gesturestart', function (e) {
+          if (e.cancelable) e.preventDefault();
+          if (!usouTouchPinch) {
+            gestureZoomInicial = zoomAtual;
+          }
+        }, { passive: false });
+
+        document.addEventListener('gesturechange', function (e) {
+          if (e.cancelable) e.preventDefault();
+          if (usouTouchPinch) return;
+          if (typeof e.scale === 'number' && e.scale > 0) {
+            var cx = typeof e.clientX === 'number' ? e.clientX : window.innerWidth * 0.5;
+            var cy = typeof e.clientY === 'number' ? e.clientY : window.innerHeight * 0.5;
+            aplicarZoomNoPonto(gestureZoomInicial * e.scale, cx, cy);
+          }
+        }, { passive: false });
+
+        document.addEventListener('touchstart', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
+          if (e.touches.length === 1) {
+            ativo = true;
+            pinchAtivo = false;
+            xInicial = e.touches[0].clientX;
+            yInicial = e.touches[0].clientY;
+          } else if (e.touches.length >= 2) {
+            if (e.cancelable) e.preventDefault();
+            ativo = false;
+            pinchAtivo = true;
+            usouTouchPinch = true;
+            distanciaInicial = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            midXInicial = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+            midYInicial = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+            zoomInicial = zoomAtual;
+          }
+        }, { passive: false });
+
+        document.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 2) {
+            if (e.cancelable) e.preventDefault();
+            var novaDistancia = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            var novoMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+            var novoMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+            if (!pinchAtivo) {
+              ativo = false;
+              pinchAtivo = true;
+              usouTouchPinch = true;
+              distanciaInicial = novaDistancia;
+              midXInicial = novoMidX;
+              midYInicial = novoMidY;
+              zoomInicial = zoomAtual;
+              return;
+            }
+            var fator = fatorEcra();
+            panX += (novoMidX - midXInicial) * fator;
+            panY -= (novoMidY - midYInicial) * fator;
+            midXInicial = novoMidX;
+            midYInicial = novoMidY;
+
+            if (distanciaInicial > 0) {
+              aplicarZoomNoPonto(zoomInicial * (novaDistancia / distanciaInicial), novoMidX, novoMidY);
+            } else {
+              atualizarTransform();
+            }
+            return;
+          }
+
+          if (!ativo || e.touches.length !== 1) return;
+          if (e.cancelable) e.preventDefault();
+          var deltaX = e.touches[0].clientX - xInicial;
+          var deltaY = e.touches[0].clientY - yInicial;
+          xInicial = e.touches[0].clientX;
+          yInicial = e.touches[0].clientY;
+
+          elPitch.object3D.rotation.x += deltaY * 0.01;
+          if (elYaw) {
+            elYaw.object3D.rotation.y += deltaX * 0.01;
+          }
+        }, { passive: false });
+
+        function terminarToque(e) {
+          if (!e.touches || e.touches.length === 0) {
+            ativo = false;
+            pinchAtivo = false;
+            usouTouchPinch = false;
+          } else if (e.touches.length === 1) {
+            pinchAtivo = false;
+            ativo = false;
+          }
+        }
+        document.addEventListener('touchend', terminarToque);
+        document.addEventListener('touchcancel', function () {
+          ativo = false;
+          pinchAtivo = false;
+          usouTouchPinch = false;
+        });
+      }
+    });
+  </script>
 </head>
 <body>
   <header class="barra-topo">
     <a id="voltar" class="botao-voltar" href="../Hydorscape.html">← Voltar ao portefólio</a>
-    <button id="botao-repetir" class="botao-repetir" type="button">Repetir</button>
+    <button id="botao-centrar" class="botao-centrar" type="button">Centrar</button>
   </header>
 
   <div class="painel-instrucao" id="dica">
@@ -100,8 +282,14 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-entity id="alvo" mindar-image-target="targetIndex: 0">
-      <a-entity id="camadas" position="0 0 0" scale="1 1 1"></a-entity>
+    <a-entity id="alvo" mindar-image-target="targetIndex: 0" gestor-alvo-ar2>
+      <a-entity id="suporte-pan" position="0 0 0">
+        <a-entity id="suporte-pitch" position="0 0 0" rotation="0 0 0" rodar-zoom-ar2>
+          <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
+            <a-entity id="camadas"></a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
     </a-entity>
   </a-scene>
 
@@ -111,20 +299,9 @@
       FICHEIROS.push('p' + String(i).padStart(2, '0') + '.png');
     }
 
-    const ALTURA = 1.4;
-    const INTERVALO = 350;
-    const DURACAO = 600;
-
-    const alvo = document.getElementById('alvo');
+    const ALTURA = 1.0;
     const grupo = document.getElementById('camadas');
-    const dica = document.getElementById('dica');
     const textoEstado = document.getElementById('texto-estado');
-    const botaoRepetir = document.getElementById('botao-repetir');
-
-    const camadas = [];
-    let timers = [];
-    let alvoVisivel = false;
-    let camadasProntas = false;
 
     const base = new Image();
     base.onload = () => {
@@ -134,133 +311,17 @@
         el.setAttribute('src', f);
         el.setAttribute('width', largura);
         el.setAttribute('height', ALTURA);
-        el.setAttribute('material', 'opacity: 0; transparent: true; alphaTest: 0.01; depthWrite: false; side: double');
+        el.setAttribute('material', 'opacity: 1; transparent: true; alphaTest: 0.01; depthWrite: false; side: double');
         el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
         grupo.appendChild(el);
-        camadas.push(el);
       });
-      camadasProntas = true;
-      if (alvoVisivel) {
-        reiniciar();
-        mostrar();
-      }
     };
     base.onerror = () => {
-      textoEstado.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).';
+      if (textoEstado) {
+        textoEstado.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).';
+      }
     };
     base.src = FICHEIROS[0];
-
-    function mostrar() {
-      if (!camadasProntas) return;
-      textoEstado.textContent = 'Alvo detetado! A apresentar o diagrama...';
-      camadas.forEach((el, i) => {
-        timers.push(setTimeout(() => {
-          const z = 0.01 + i * 0.002;
-          el.setAttribute('animation__fade', {
-            property: 'material.opacity',
-            from: 0,
-            to: 1,
-            dur: DURACAO,
-            easing: 'easeOutQuad'
-          });
-          el.setAttribute('animation__desce', {
-            property: 'position',
-            from: '0 0.25 ' + z,
-            to: '0 0 ' + z,
-            dur: DURACAO,
-            easing: 'easeOutCubic'
-          });
-        }, i * INTERVALO));
-      });
-      timers.push(setTimeout(() => {
-        dica.style.display = 'none';
-      }, FICHEIROS.length * INTERVALO + DURACAO));
-    }
-
-    function reiniciar() {
-      timers.forEach(clearTimeout);
-      timers = [];
-      camadas.forEach((el, i) => {
-        el.removeAttribute('animation__fade');
-        el.removeAttribute('animation__desce');
-        el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
-        el.setAttribute('material', 'opacity', 0);
-      });
-    }
-
-    alvo.addEventListener('targetFound', () => {
-      alvoVisivel = true;
-      reiniciar();
-      mostrar();
-    });
-
-    alvo.addEventListener('targetLost', () => {
-      alvoVisivel = false;
-      dica.style.display = 'block';
-      textoEstado.textContent = 'Aponta a câmara para o alvo 2 impresso.';
-      reiniciar();
-    });
-
-    if (botaoRepetir) {
-      botaoRepetir.addEventListener('click', () => {
-        if (!alvoVisivel) {
-          dica.style.display = 'block';
-          textoEstado.textContent = 'Aponta primeiro para o alvo 2 impresso.';
-          return;
-        }
-        dica.style.display = 'block';
-        reiniciar();
-        mostrar();
-      });
-    }
-
-    // Zoom com 2 dedos no diagrama
-    let pinchAtivo = false;
-    let distanciaInicial = 0;
-    let zoomAtual = 1;
-    let zoomInicial = 1;
-    const ZOOM_MIN = 0.5;
-    const ZOOM_MAX = 4.0;
-
-    function distanciaDedos(t1, t2) {
-      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-    }
-
-    document.addEventListener('gesturestart', (e) => {
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('touchstart', (e) => {
-      if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
-      if (e.touches.length === 2) {
-        if (e.cancelable) e.preventDefault();
-        pinchAtivo = true;
-        distanciaInicial = distanciaDedos(e.touches[0], e.touches[1]);
-        zoomInicial = zoomAtual;
-      }
-    }, { passive: false });
-
-    document.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2) {
-        if (e.cancelable) e.preventDefault();
-        const novaDist = distanciaDedos(e.touches[0], e.touches[1]);
-        if (!pinchAtivo) {
-          pinchAtivo = true;
-          distanciaInicial = novaDist;
-          zoomInicial = zoomAtual;
-          return;
-        }
-        if (distanciaInicial > 0) {
-          zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * (novaDist / distanciaInicial)));
-          grupo.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
-        }
-      }
-    }, { passive: false });
-
-    document.addEventListener('touchend', (e) => {
-      if (!e.touches || e.touches.length < 2) pinchAtivo = false;
-    });
-    document.addEventListener('touchcancel', () => { pinchAtivo = false; });
   </script>
 </body>
 </html>
