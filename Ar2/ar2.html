@@ -324,7 +324,7 @@
           panY = Math.max(-maxPan, Math.min(maxPan, panY));
           elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
           if (elPan) {
-            elPan.object3D.position.set(panX, panY, 0.22);
+            elPan.object3D.position.set(panX, panY, 0.55);
           }
         }
 
@@ -421,17 +421,24 @@
             return;
           }
 
-          if (!ativo || e.touches.length !== 1) return;
+          if (e.touches.length !== 1) return;
+          if (!ativo) {
+            if (pinchAtivo) return;
+            ativo = true;
+            xInicial = e.touches[0].clientX;
+            yInicial = e.touches[0].clientY;
+            return;
+          }
           if (e.cancelable) e.preventDefault();
           var deltaX = e.touches[0].clientX - xInicial;
           var deltaY = e.touches[0].clientY - yInicial;
           xInicial = e.touches[0].clientX;
           yInicial = e.touches[0].clientY;
 
-          elPitch.object3D.rotation.x += deltaY * 0.012;
+          elPitch.object3D.rotation.x += deltaY * 0.015;
           if (!elYaw) elYaw = document.getElementById('suporte-yaw');
           if (elYaw) {
-            elYaw.object3D.rotation.y += deltaX * 0.012;
+            elYaw.object3D.rotation.y += deltaX * 0.015;
           }
         }, { passive: false });
 
@@ -480,8 +487,8 @@
       <!-- Fundo fixo do alvo 2 (não roda nem se mistura com o gráfico) -->
       <a-entity id="fundo-alvo2" position="0 0 0" fundo-alvo-ar2></a-entity>
 
-      <!-- Gráfico separado a flutuar à frente do fundo (roda 360° e dá zoom) -->
-      <a-entity id="suporte-pan" position="0 0 0.22">
+      <!-- Gráfico separado a flutuar à frente do fundo (roda 360° e dá zoom sem bater no fundo) -->
+      <a-entity id="suporte-pan" position="0 0 0.55">
         <a-entity id="suporte-pitch" position="0 0 0" rotation="0 0 0" rodar-zoom-ar2>
           <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
             <a-entity id="grafico-ar2" montar-grafico-ar2></a-entity>
