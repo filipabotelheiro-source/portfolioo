@@ -91,19 +91,18 @@
       }
     });
 
-    // Centra e redimensiona automaticamente o modelo 3D no ponto de ancoragem (0, 0, 0)
+    // Centra e redimensiona o modelo 3D em espaço local isolado (sem interferência da matriz do MindAR)
     AFRAME.registerComponent('centralizar-modelo', {
-      schema: { tamanhoAlvo: { type: 'number', default: 0.85 } },
+      schema: { tamanho: { type: 'number', default: 0.45 } },
       init: function () {
         var el = this.el;
-        var tamanhoAlvo = this.data.tamanhoAlvo;
-        el.addEventListener('model-loaded', function () {
-          var mesh = el.getObject3D('mesh');
+        var tamanho = this.data.tamanho;
+
+        function aplicarCentro(mesh) {
           if (!mesh) return;
 
-          el.object3D.position.set(0, 0, 0);
-          el.object3D.rotation.set(0, 0, 0);
-          el.object3D.scale.set(1, 1, 1);
+          var paiOriginal = mesh.parent;
+          if (paiOriginal) paiOriginal.remove(mesh);
 
           mesh.position.set(0, 0, 0);
           mesh.rotation.set(0, 0, 0);
@@ -117,19 +116,32 @@
           box.getCenter(center);
 
           var maxDim = Math.max(size.x, size.y, size.z);
-          if (maxDim <= 0) return;
+          if (maxDim > 0) {
+            var s = tamanho / maxDim;
+            mesh.position.set(-center.x * s, -center.y * s, -center.z * s);
+            mesh.scale.set(s, s, s);
+          }
 
-          var s = tamanhoAlvo / maxDim;
-          mesh.scale.set(s, s, s);
-          mesh.position.set(-center.x * s, -center.y * s, -center.z * s);
+          if (paiOriginal) paiOriginal.add(mesh);
           mesh.updateMatrixWorld(true);
 
+          el.object3D.position.set(0, 0, 0);
+          el.object3D.rotation.set(0, 0, 0);
+          el.object3D.scale.set(1, 1, 1);
           el.setAttribute('visible', true);
+        }
+
+        var meshExistente = el.getObject3D('mesh');
+        if (meshExistente) {
+          aplicarCentro(meshExistente);
+        }
+        el.addEventListener('model-loaded', function (e) {
+          aplicarCentro((e.detail && e.detail.model) || el.getObject3D('mesh'));
         });
       }
     });
 
-    // Permite rodar o modelo 3D 360° ao passar o dedo no ecrã do telemóvel
+    // Roda 360° continuamente no centro e permite rodar manualmente com o dedo
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var el = this.el;
@@ -152,6 +164,11 @@
 
         window.addEventListener('touchend', function () { ativo = false; });
         window.addEventListener('touchcancel', function () { ativo = false; });
+        this._ativo = function () { return ativo; };
+      },
+      tick: function (time, delta) {
+        if (this._ativo && this._ativo()) return;
+        this.el.object3D.rotation.y += (delta || 16) * 0.00045;
       }
     });
   </script>
@@ -185,8 +202,10 @@
 
     <!-- O modelo 3D fica fixo e centrado sobre o alvo1 -->
     <a-entity mindar-image-target="targetIndex: 0" gestor-alvo>
-      <a-entity id="suporte-rotacao" position="0 0 0" rotation="0 0 0" rodar-touch>
-        <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanhoAlvo: 0.85"></a-gltf-model>
+      <a-entity position="0 0 0" rotation="25 0 0">
+        <a-entity id="suporte-rotacao" position="0 0 0" rotation="0 0 0" rodar-touch>
+          <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
+        </a-entity>
       </a-entity>
     </a-entity>
 
