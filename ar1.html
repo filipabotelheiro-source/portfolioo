@@ -32,24 +32,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       z-index: 1000;
       pointer-events: none;
     }
 
+    .grupo-topo-direita {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
     .botao-voltar,
-    .botao-centrar {
+    .botao-topo-acao {
       pointer-events: auto;
       touch-action: manipulation;
       background: rgba(98, 43, 28, 0.85);
       color: #f7f3e7;
       border: 1px solid rgba(247, 243, 231, 0.4);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
       backdrop-filter: blur(4px);
       cursor: pointer;
+    }
+
+    .botao-topo-acao.ativo {
+      background: #f7f3e7;
+      color: #622b1c;
+      border-color: #622b1c;
     }
 
     /* Caixa inferior de aviso idêntica ao vídeo da tua colega */
@@ -84,15 +98,265 @@
       font-size: 12px;
       opacity: 0.9;
     }
+
+    /* Preçário deslizável no canto inferior da câmara */
+    .precario-painel {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 420px;
+      margin-left: auto;
+      background: rgba(98, 43, 28, 0.94);
+      border: 1px solid rgba(247, 243, 231, 0.35);
+      border-radius: 18px;
+      padding: 12px 12px 14px;
+      color: #f7f3e7;
+      z-index: 1100;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+      display: none;
+      pointer-events: auto;
+      touch-action: pan-x;
+    }
+
+    .precario-painel.visivel {
+      display: block;
+    }
+
+    .precario-cabecalho {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .precario-titulo {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .precario-sub {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .precario-fechar {
+      background: rgba(247, 243, 231, 0.18);
+      color: #f7f3e7;
+      border: 1px solid rgba(247, 243, 231, 0.35);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .precario-lista {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .precario-lista::-webkit-scrollbar {
+      display: none;
+    }
+
+    .precario-cartao {
+      flex: 0 0 72%;
+      max-width: 220px;
+      scroll-snap-align: start;
+      background: #f7f3e7;
+      color: #622b1c;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .precario-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      background: #eadfce;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .precario-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .precario-info {
+      min-width: 0;
+    }
+
+    .precario-nome {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .precario-loja {
+      font-size: 11px;
+      opacity: 0.78;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .precario-preco {
+      display: inline-block;
+      background: #622b1c;
+      color: #f7f3e7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
   </style>
 
   <script>
+    // Catálogo de móveis detetáveis no modelo3D (podes substituir `imagem` e `preco` pelas tuas fotos/valores reais)
+    var CATALOGO_MOVEIS = [
+      {
+        titulo: "Sofá",
+        chaves: ["cenova", "pillow", "assembly~13"],
+        materiais: [],
+        tipo: "sofa",
+        opcoes: [
+          { nome: "Sofá Modular Linho", loja: "Linha Base", preco: "1 290 €", cor: "#d8cbb8", imagem: "imagens/moveis/sofa-1.jpg" },
+          { nome: "Sofá Modular Veludo", loja: "Linha Conforto", preco: "1 790 €", cor: "#8b6f5c", imagem: "imagens/moveis/sofa-2.jpg" },
+          { nome: "Sofá Pele Cognac", loja: "Edição Premium", preco: "2 450 €", cor: "#622b1c", imagem: "imagens/moveis/sofa-3.jpg" }
+        ]
+      },
+      {
+        titulo: "Cama",
+        chaves: ["frame_03", "frame_back", "frame_front", "assembly-9"],
+        materiais: ["bedding", "bed frame", "dark grey bed"],
+        tipo: "cama",
+        opcoes: [
+          { nome: "Cama Carvalho & Linho", loja: "Linha Base", preco: "890 €", cor: "#d8cbb8", imagem: "imagens/moveis/cama-1.jpg" },
+          { nome: "Cama Estofada Cinza", loja: "Linha Conforto", preco: "1 290 €", cor: "#7a7672", imagem: "imagens/moveis/cama-2.jpg" },
+          { nome: "Cama Nogueira Designer", loja: "Edição Premium", preco: "1 850 €", cor: "#622b1c", imagem: "imagens/moveis/cama-3.jpg" }
+        ]
+      },
+      {
+        titulo: "Cadeira / Poltrona",
+        chaves: ["sollos_joy", "skp3c3b"],
+        materiais: ["billiani_doll"],
+        tipo: "cadeira",
+        opcoes: [
+          { nome: "Cadeira Madeira Natural", loja: "Linha Base", preco: "280 €", cor: "#d8cbb8", imagem: "imagens/moveis/cadeira-1.jpg" },
+          { nome: "Poltrona Carvalho & Linho", loja: "Linha Conforto", preco: "540 €", cor: "#a67b5b", imagem: "imagens/moveis/cadeira-2.jpg" },
+          { nome: "Poltrona Nogueira & Pele", loja: "Edição Premium", preco: "890 €", cor: "#622b1c", imagem: "imagens/moveis/cadeira-3.jpg" }
+        ]
+      },
+      {
+        titulo: "Mesa",
+        chaves: ["plaza", "componente#55"],
+        materiais: ["legg_", "suprema nogueira", "vidro fum"],
+        tipo: "movel",
+        opcoes: [
+          { nome: "Mesa Carvalho Minimal", loja: "Linha Base", preco: "690 €", cor: "#c7a987", imagem: "imagens/moveis/mesa-1.jpg" },
+          { nome: "Mesa Nogueira & Metal", loja: "Edição Premium", preco: "1 150 €", cor: "#8c5e3c", imagem: "imagens/moveis/mesa-2.jpg" }
+        ]
+      },
+      {
+        titulo: "Bancada & Espelho Ghana",
+        chaves: ["the_ghana"],
+        materiais: [],
+        tipo: "bancada",
+        opcoes: [
+          { nome: "Bancada Compacto Branco", loja: "Linha Base", preco: "780 €", cor: "#e5e0d8", imagem: "" },
+          { nome: "Bancada Mármore Carrara", loja: "Linha Conforto", preco: "1 350 €", cor: "#cfc8be", imagem: "" },
+          { nome: "Conjunto Statuario + Espelho", loja: "Edição Premium", preco: "2 100 €", cor: "#8c7a6b", imagem: "" }
+        ]
+      },
+      {
+        titulo: "Frigorífico Combinado",
+        chaves: ["geladeira"],
+        materiais: [],
+        tipo: "eletro",
+        opcoes: [
+          { nome: "Combinado Branco 380L", loja: "Linha Base", preco: "650 €", cor: "#e6e6e6", imagem: "" },
+          { nome: "Combinado Inox Escovado", loja: "Linha Conforto", preco: "920 €", cor: "#a5acb0", imagem: "" },
+          { nome: "Inverse Black Inox 460L", loja: "Edição Premium", preco: "1 390 €", cor: "#3b3b3b", imagem: "" }
+        ]
+      },
+      {
+        titulo: "Loiça Sanitária Gala",
+        chaves: ["bidé", "bide"],
+        materiais: [],
+        tipo: "sanita",
+        opcoes: [
+          { nome: "Modelo Cerâmico Standard", loja: "Linha Base", preco: "190 €", cor: "#f0ede6", imagem: "" },
+          { nome: "Modelo Suspenso Minimal", loja: "Linha Conforto", preco: "340 €", cor: "#ded8ce", imagem: "" },
+          { nome: "Coleção Design Mate", loja: "Edição Premium", preco: "520 €", cor: "#b5aba0", imagem: "" }
+        ]
+      },
+      {
+        titulo: "Torneira de Parede Syrius",
+        chaves: ["syrius", "torneira"],
+        materiais: [],
+        tipo: "torneira",
+        opcoes: [
+          { nome: "Acabamento Cromado", loja: "Linha Base", preco: "145 €", cor: "#c8ced3", imagem: "" },
+          { nome: "Acabamento Preto Mate", loja: "Linha Conforto", preco: "220 €", cor: "#383838", imagem: "" },
+          { nome: "Acabamento Bronze Escovado", loja: "Edição Premium", preco: "310 €", cor: "#8c6239", imagem: "" }
+        ]
+      }
+    ];
+
+    function svgMovel(tipo, cor) {
+      if (tipo === "sofa") {
+        return '<svg viewBox="0 0 64 64" width="44" height="44"><rect x="10" y="22" width="44" height="18" rx="4" fill="' + cor + '"/><rect x="6" y="28" width="8" height="16" rx="3" fill="' + cor + '" opacity="0.85"/><rect x="50" y="28" width="8" height="16" rx="3" fill="' + cor + '" opacity="0.85"/><rect x="12" y="34" width="40" height="10" rx="2" fill="#622b1c" opacity="0.2"/><rect x="13" y="44" width="4" height="5" fill="#622b1c"/><rect x="47" y="44" width="4" height="5" fill="#622b1c"/></svg>';
+      }
+      if (tipo === "cadeira") {
+        return '<svg viewBox="0 0 64 64" width="44" height="44"><rect x="18" y="16" width="28" height="18" rx="6" fill="' + cor + '"/><rect x="16" y="32" width="32" height="9" rx="3" fill="' + cor + '" opacity="0.9"/><line x1="21" y1="41" x2="18" y2="52" stroke="#622b1c" stroke-width="3" stroke-linecap="round"/><line x1="43" y1="41" x2="46" y2="52" stroke="#622b1c" stroke-width="3" stroke-linecap="round"/></svg>';
+      }
+      if (tipo === "eletro") {
+        return '<svg viewBox="0 0 64 64" width="44" height="44"><rect x="20" y="10" width="24" height="44" rx="3" fill="' + cor + '" stroke="#622b1c" stroke-width="1.5"/><line x1="20" y1="36" x2="44" y2="36" stroke="#622b1c" stroke-width="1.5"/><line x1="25" y1="18" x2="25" y2="30" stroke="#622b1c" stroke-width="2" stroke-linecap="round"/></svg>';
+      }
+      if (tipo === "bancada" || tipo === "sanita" || tipo === "torneira") {
+        return '<svg viewBox="0 0 64 64" width="44" height="44"><rect x="18" y="10" width="28" height="18" rx="3" fill="#b7c6cf" stroke="#622b1c" stroke-width="1.5"/><rect x="12" y="32" width="40" height="18" rx="3" fill="' + cor + '" stroke="#622b1c" stroke-width="1.5"/><line x1="32" y1="32" x2="32" y2="50" stroke="#622b1c" stroke-width="1.2"/></svg>';
+      }
+      return '<svg viewBox="0 0 64 64" width="44" height="44"><rect x="10" y="24" width="44" height="18" rx="3" fill="' + cor + '" stroke="#622b1c" stroke-width="1.5"/><line x1="25" y1="24" x2="25" y2="42" stroke="#622b1c" stroke-width="1.2"/><line x1="39" y1="24" x2="39" y2="42" stroke="#622b1c" stroke-width="1.2"/><rect x="14" y="42" width="4" height="6" fill="#622b1c"/><rect x="46" y="42" width="4" height="6" fill="#622b1c"/></svg>';
+    }
+
+    var estadoCorte = {
+      ativo: false,
+      localPlane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.0064),
+      worldPlane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.0064)
+    };
+
     // Atualiza a mensagem no ecrã quando o alvo é encontrado ou perdido
     AFRAME.registerComponent('gestor-alvo', {
       init: function () {
         var texto = document.getElementById('texto-estado');
         this.el.addEventListener('targetFound', function () {
-          texto.textContent = "Alvo detetado com sucesso!";
+          texto.textContent = "Alvo detetado! Toca num móvel para ver o preçário.";
         });
         this.el.addEventListener('targetLost', function () {
           texto.textContent = "Aponta a câmara para a imagem no ecrã do PC.";
@@ -129,10 +393,16 @@
             var s = tamanho / maxDim;
             mesh.position.set(-center.x * s, -center.y * s, -center.z * s);
             mesh.scale.set(s, s, s);
+            estadoCorte.localPlane.constant = (4.2 - center.y) * s;
           }
 
           if (paiOriginal) paiOriginal.add(mesh);
           mesh.updateMatrixWorld(true);
+
+          var sceneEl = el.sceneEl;
+          if (sceneEl && sceneEl.renderer) {
+            sceneEl.renderer.localClippingEnabled = true;
+          }
 
           el.object3D.position.set(0, 0, 0);
           el.object3D.rotation.set(0, 0, 0);
@@ -150,16 +420,30 @@
       }
     });
 
-    // Mantém o modelo estático, permite rodar 360° (1 dedo), mover e dar zoom em qualquer zona (2 dedos)
+    // Mantém o modelo estático, permite rodar 360° (1 dedo), mover/zoom (2 dedos) e tocar num móvel
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var elPitch = this.el;
         var elYaw = document.getElementById('suporte-yaw');
         var elPan = document.getElementById('suporte-pan');
+        var elModelo = document.getElementById('modelo-principal');
         var botaoCentrar = document.getElementById('botao-centrar');
+        var botaoCorte = document.getElementById('botao-corte');
+        var painelPrecario = document.getElementById('precario-painel');
+        var tituloPrecario = document.getElementById('precario-titulo');
+        var listaPrecario = document.getElementById('precario-lista');
+        var fecharPrecario = document.getElementById('precario-fechar');
+        var painelInstrucao = document.getElementById('painel-instrucao');
+        var textoEstado = document.getElementById('texto-estado');
+        var raycaster = new THREE.Raycaster();
+        var ponteiro = new THREE.Vector2();
+
         var ativo = false;
         var pinchAtivo = false;
         var usouTouchPinch = false;
+        var toqueMovido = false;
+        var xToqueStart = 0;
+        var yToqueStart = 0;
         var xInicial = 0;
         var yInicial = 0;
         var midXInicial = 0;
@@ -172,6 +456,168 @@
         var panY = 0;
         var ZOOM_MIN = 0.25;
         var ZOOM_MAX = 15.0;
+
+        function mostrarPrecario(movel) {
+          if (!painelPrecario || !listaPrecario || !tituloPrecario) return;
+          tituloPrecario.textContent = movel.titulo;
+          listaPrecario.innerHTML = '';
+          movel.opcoes.forEach(function (op) {
+            var card = document.createElement('div');
+            card.className = 'precario-cartao';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'precario-thumb';
+            if (op.imagem) {
+              var img = document.createElement('img');
+              img.src = op.imagem;
+              img.alt = op.nome;
+              img.onerror = function () {
+                thumb.innerHTML = svgMovel(movel.tipo, op.cor || '#b68569');
+              };
+              thumb.appendChild(img);
+            } else {
+              thumb.innerHTML = svgMovel(movel.tipo, op.cor || '#b68569');
+            }
+
+            var info = document.createElement('div');
+            info.className = 'precario-info';
+
+            var nome = document.createElement('div');
+            nome.className = 'precario-nome';
+            nome.textContent = op.nome;
+
+            var loja = document.createElement('div');
+            loja.className = 'precario-loja';
+            loja.textContent = op.loja;
+
+            var preco = document.createElement('span');
+            preco.className = 'precario-preco';
+            preco.textContent = op.preco;
+
+            info.appendChild(nome);
+            info.appendChild(loja);
+            info.appendChild(preco);
+            card.appendChild(thumb);
+            card.appendChild(info);
+            listaPrecario.appendChild(card);
+          });
+          listaPrecario.scrollLeft = 0;
+          painelPrecario.classList.add('visivel');
+          if (painelInstrucao) painelInstrucao.style.display = 'none';
+        }
+
+        function esconderPrecario() {
+          if (painelPrecario) painelPrecario.classList.remove('visivel');
+          if (painelInstrucao) painelInstrucao.style.display = '';
+        }
+
+        if (fecharPrecario) {
+          fecharPrecario.addEventListener('click', esconderPrecario);
+        }
+
+        function aplicarCorteNoModelo(ativar) {
+          estadoCorte.ativo = ativar;
+          if (!elModelo) return;
+          var mesh = elModelo.getObject3D('mesh');
+          if (!mesh) return;
+          mesh.traverse(function (node) {
+            if (!node.isMesh || !node.material) return;
+            var mats = Array.isArray(node.material) ? node.material : [node.material];
+            mats.forEach(function (m) {
+              m.clippingPlanes = ativar ? [estadoCorte.worldPlane] : [];
+              m.needsUpdate = true;
+            });
+          });
+        }
+
+        if (botaoCorte) {
+          botaoCorte.addEventListener('click', function () {
+            var novo = !estadoCorte.ativo;
+            aplicarCorteNoModelo(novo);
+            botaoCorte.classList.toggle('ativo', novo);
+            botaoCorte.textContent = novo ? 'Fechar teto' : 'Ver interior';
+          });
+        }
+
+        function encontrarMovel(obj) {
+          var mats = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+          for (var m = 0; m < mats.length; m++) {
+            var matNm = (mats[m] && mats[m].name ? mats[m].name : '').toLowerCase();
+            if (!matNm) continue;
+            for (var i = 0; i < CATALOGO_MOVEIS.length; i++) {
+              var item = CATALOGO_MOVEIS[i];
+              var listaMats = item.materiais || [];
+              for (var k = 0; k < listaMats.length; k++) {
+                if (matNm.indexOf(listaMats[k]) !== -1) {
+                  return item;
+                }
+              }
+            }
+          }
+
+          var cur = obj;
+          while (cur && cur !== elPitch.object3D) {
+            var nm = (cur.name || '').toLowerCase();
+            if (nm) {
+              for (var i2 = 0; i2 < CATALOGO_MOVEIS.length; i2++) {
+                var item2 = CATALOGO_MOVEIS[i2];
+                for (var j = 0; j < item2.chaves.length; j++) {
+                  if (nm.indexOf(item2.chaves[j]) !== -1) {
+                    return item2;
+                  }
+                }
+              }
+            }
+            cur = cur.parent;
+          }
+          return null;
+        }
+
+        function ehVidro(obj) {
+          var matName = (obj.material && obj.material.name) ? obj.material.name.toLowerCase() : '';
+          if (matName.indexOf('vidro incolor') !== -1 || matName === 'glass' || matName.indexOf('glass#') !== -1 || matName === 'glass1') {
+            return true;
+          }
+          var cur = obj;
+          while (cur && cur !== elPitch.object3D) {
+            var nm = (cur.name || '').toLowerCase();
+            if (nm.indexOf('vidro incolor') !== -1) return true;
+            cur = cur.parent;
+          }
+          return false;
+        }
+
+        function detetarMovelNoToque(clientX, clientY) {
+          var sceneEl = elPitch.sceneEl;
+          if (!sceneEl || !sceneEl.camera || !elModelo) return;
+          var mesh = elModelo.getObject3D('mesh');
+          if (!mesh) return;
+
+          ponteiro.x = (clientX / window.innerWidth) * 2 - 1;
+          ponteiro.y = -(clientY / window.innerHeight) * 2 + 1;
+          sceneEl.camera.updateMatrixWorld(true);
+          mesh.updateMatrixWorld(true);
+          raycaster.setFromCamera(ponteiro, sceneEl.camera);
+
+          var hits = raycaster.intersectObject(mesh, true);
+          for (var i = 0; i < hits.length; i++) {
+            var hit = hits[i];
+            if (!hit.object || !hit.object.visible) continue;
+            if (ehVidro(hit.object)) continue;
+            if (estadoCorte.ativo && estadoCorte.worldPlane.distanceToPoint(hit.point) < 0) continue;
+
+            var movel = encontrarMovel(hit.object);
+            if (movel) {
+              mostrarPrecario(movel);
+              return;
+            }
+            // Se bateu numa parede/teto opaco fora do interior, não atravessa
+            if (!estadoCorte.ativo && textoEstado) {
+              textoEstado.textContent = "Carrega em 'Ver interior' em cima ou aponta pelas janelas para tocar nos móveis.";
+            }
+            break;
+          }
+        }
 
         function distanciaEntreDedos(t1, t2) {
           return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -219,6 +665,7 @@
         }
 
         document.addEventListener('gesturestart', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.precario-painel')) return;
           if (e.cancelable) e.preventDefault();
           if (!usouTouchPinch) {
             gestureZoomInicial = zoomAtual;
@@ -226,6 +673,7 @@
         }, { passive: false });
 
         document.addEventListener('gesturechange', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.precario-painel')) return;
           if (e.cancelable) e.preventDefault();
           if (usouTouchPinch) return;
           if (typeof e.scale === 'number' && e.scale > 0) {
@@ -236,16 +684,20 @@
         }, { passive: false });
 
         document.addEventListener('touchstart', function (e) {
-          if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
+          if (e.target && e.target.closest && (e.target.closest('.barra-topo') || e.target.closest('.precario-painel'))) return;
           if (e.touches.length === 1) {
             ativo = true;
             pinchAtivo = false;
-            xInicial = e.touches[0].clientX;
-            yInicial = e.touches[0].clientY;
+            toqueMovido = false;
+            xToqueStart = e.touches[0].clientX;
+            yToqueStart = e.touches[0].clientY;
+            xInicial = xToqueStart;
+            yInicial = yToqueStart;
           } else if (e.touches.length >= 2) {
             if (e.cancelable) e.preventDefault();
             ativo = false;
             pinchAtivo = true;
+            toqueMovido = true;
             usouTouchPinch = true;
             distanciaInicial = distanciaEntreDedos(e.touches[0], e.touches[1]);
             midXInicial = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
@@ -255,8 +707,10 @@
         }, { passive: false });
 
         document.addEventListener('touchmove', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.precario-painel')) return;
           if (e.touches.length === 2) {
             if (e.cancelable) e.preventDefault();
+            toqueMovido = true;
             var novaDistancia = distanciaEntreDedos(e.touches[0], e.touches[1]);
             var novoMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
             var novoMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
@@ -286,10 +740,15 @@
 
           if (!ativo || e.touches.length !== 1) return;
           if (e.cancelable) e.preventDefault();
-          var deltaX = e.touches[0].clientX - xInicial;
-          var deltaY = e.touches[0].clientY - yInicial;
-          xInicial = e.touches[0].clientX;
-          yInicial = e.touches[0].clientY;
+          var cx = e.touches[0].clientX;
+          var cy = e.touches[0].clientY;
+          if (Math.hypot(cx - xToqueStart, cy - yToqueStart) > 8) {
+            toqueMovido = true;
+          }
+          var deltaX = cx - xInicial;
+          var deltaY = cy - yInicial;
+          xInicial = cx;
+          yInicial = cy;
 
           elPitch.object3D.rotation.x += deltaY * 0.01;
           if (elYaw) {
@@ -298,6 +757,9 @@
         }, { passive: false });
 
         function terminarToque(e) {
+          if (ativo && !pinchAtivo && !toqueMovido && e.changedTouches && e.changedTouches.length === 1) {
+            detetarMovelNoToque(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          }
           if (!e.touches || e.touches.length === 0) {
             ativo = false;
             pinchAtivo = false;
@@ -308,7 +770,19 @@
           }
         }
         document.addEventListener('touchend', terminarToque);
-        document.addEventListener('touchcancel', terminarToque);
+        document.addEventListener('touchcancel', function () {
+          ativo = false;
+          pinchAtivo = false;
+          usouTouchPinch = false;
+        });
+      },
+      tick: function () {
+        if (!estadoCorte.ativo) return;
+        var elYaw = document.getElementById('suporte-yaw');
+        if (elYaw) {
+          elYaw.object3D.updateMatrixWorld(true);
+          estadoCorte.worldPlane.copy(estadoCorte.localPlane).applyMatrix4(elYaw.object3D.matrixWorld);
+        }
       }
     });
   </script>
@@ -318,14 +792,29 @@
   <!-- Barra de navegação superior -->
   <header class="barra-topo">
     <a class="botao-voltar" href="Hydorscape.html">← Voltar ao portefólio</a>
-    <button type="button" class="botao-centrar" id="botao-centrar">Centrar</button>
+    <div class="grupo-topo-direita">
+      <button type="button" class="botao-topo-acao" id="botao-corte">Ver interior</button>
+      <button type="button" class="botao-topo-acao" id="botao-centrar">Centrar</button>
+    </div>
   </header>
 
   <!-- Caixa de instrução inferior -->
-  <div class="painel-instrucao">
+  <div class="painel-instrucao" id="painel-instrucao">
     <h2>Experiência AR</h2>
     <p id="texto-estado">Aponta a câmara para a imagem no ecrã do PC.</p>
   </div>
+
+  <!-- Painel de preçário deslizável no canto inferior -->
+  <section class="precario-painel" id="precario-painel" aria-label="Preçário do móvel selecionado">
+    <div class="precario-cabecalho">
+      <div>
+        <h3 class="precario-titulo" id="precario-titulo">Móvel</h3>
+        <div class="precario-sub">Desliza para a esquerda para ver mais opções →</div>
+      </div>
+      <button type="button" class="precario-fechar" id="precario-fechar" aria-label="Fechar preçário">✕</button>
+    </div>
+    <div class="precario-lista" id="precario-lista"></div>
+  </section>
 
   <!-- Cena de Realidade Aumentada ligada ao alvo1.mind e ao modelo1.glb -->
   <a-scene 
@@ -346,7 +835,7 @@
       <a-entity id="suporte-pan" position="0 0 0">
         <a-entity id="suporte-pitch" position="0 0 0" rotation="25 0 0" rodar-touch>
           <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
-            <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
+            <a-gltf-model id="modelo-principal" src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
           </a-entity>
         </a-entity>
       </a-entity>
