@@ -91,7 +91,45 @@
       }
     });
 
-    // Permite rodar o modelo 3D ao passar o dedo no ecrã do telemóvel
+    // Centra e redimensiona automaticamente o modelo 3D no ponto de ancoragem (0, 0, 0)
+    AFRAME.registerComponent('centralizar-modelo', {
+      schema: { tamanhoAlvo: { type: 'number', default: 0.85 } },
+      init: function () {
+        var el = this.el;
+        var tamanhoAlvo = this.data.tamanhoAlvo;
+        el.addEventListener('model-loaded', function () {
+          var mesh = el.getObject3D('mesh');
+          if (!mesh) return;
+
+          el.object3D.position.set(0, 0, 0);
+          el.object3D.rotation.set(0, 0, 0);
+          el.object3D.scale.set(1, 1, 1);
+
+          mesh.position.set(0, 0, 0);
+          mesh.rotation.set(0, 0, 0);
+          mesh.scale.set(1, 1, 1);
+          mesh.updateMatrixWorld(true);
+
+          var box = new THREE.Box3().setFromObject(mesh);
+          var size = new THREE.Vector3();
+          var center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          var maxDim = Math.max(size.x, size.y, size.z);
+          if (maxDim <= 0) return;
+
+          var s = tamanhoAlvo / maxDim;
+          mesh.scale.set(s, s, s);
+          mesh.position.set(-center.x * s, -center.y * s, -center.z * s);
+          mesh.updateMatrixWorld(true);
+
+          el.setAttribute('visible', true);
+        });
+      }
+    });
+
+    // Permite rodar o modelo 3D 360° ao passar o dedo no ecrã do telemóvel
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var el = this.el;
@@ -108,16 +146,12 @@
         window.addEventListener('touchmove', function (e) {
           if (!ativo || e.touches.length !== 1) return;
           var deltaX = e.touches[0].clientX - xInicial;
-          var rot = el.getAttribute('rotation');
-          el.setAttribute('rotation', {
-            x: rot.x,
-            y: rot.y + deltaX * 0.5,
-            z: rot.z
-          });
+          el.object3D.rotation.y += deltaX * 0.01;
           xInicial = e.touches[0].clientX;
         }, { passive: true });
 
         window.addEventListener('touchend', function () { ativo = false; });
+        window.addEventListener('touchcancel', function () { ativo = false; });
       }
     });
   </script>
@@ -149,10 +183,10 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- O modelo 3D fica fixo sobre o alvo1 -->
+    <!-- O modelo 3D fica fixo e centrado sobre o alvo1 -->
     <a-entity mindar-image-target="targetIndex: 0" gestor-alvo>
       <a-entity id="suporte-rotacao" position="0 0 0" rotation="0 0 0" rodar-touch>
-        <a-gltf-model src="#meuModelo" position="0 0 0" scale="0.05 0.05 0.05"></a-gltf-model>
+        <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanhoAlvo: 0.85"></a-gltf-model>
       </a-entity>
     </a-entity>
 
