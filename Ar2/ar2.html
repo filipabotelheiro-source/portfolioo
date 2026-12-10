@@ -96,24 +96,19 @@
       }
     });
 
-    // Compõe p01.png..p13.png num único canvas leve sobre o fundo do alvo 2 (mapa.png)
-    AFRAME.registerComponent('montar-grafico-ar2', {
+    // Coloca o fundo fixo do alvo 2 (mapa.png) atrás, separado do gráfico
+    AFRAME.registerComponent('fundo-alvo-ar2', {
       init: function () {
         var el = this.el;
-        var textoEstado = document.getElementById('texto-estado');
-        var larguraMapa = 0.72;
+        var larguraMapa = 0.92;
         var alturaMapa = larguraMapa * (1080 / 638);
-        var alturaGrafico = alturaMapa * 0.94;
-        var larguraGrafico = alturaGrafico * (1097 / 2389);
 
-        // 1. Cartão branco sólido atrás para o gráfico nunca ficar transparente sobre a câmara
         var baseGeo = new THREE.PlaneGeometry(larguraMapa, alturaMapa);
-        var baseMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+        var baseMat = new THREE.MeshBasicMaterial({ color: 0xf7f3e7, side: THREE.DoubleSide });
         var baseMesh = new THREE.Mesh(baseGeo, baseMat);
         baseMesh.position.set(0, 0, 0);
         el.object3D.add(baseMesh);
 
-        // 2. Imagem do alvo 2 (mapa.png) como fundo suavizado para destacar o gráfico
         var loader = new THREE.TextureLoader();
         loader.load('../imagens/mapa.png', function (texMapa) {
           if (THREE.SRGBColorSpace) {
@@ -125,7 +120,7 @@
           var mapaMat = new THREE.MeshBasicMaterial({
             map: texMapa,
             transparent: true,
-            opacity: 0.45,
+            opacity: 0.65,
             depthWrite: false,
             side: THREE.DoubleSide
           });
@@ -133,8 +128,31 @@
           mapaMesh.position.set(0, 0, 0.002);
           el.object3D.add(mapaMesh);
         });
+      }
+    });
 
-        // 3. Carregar p01..p13 e juntar num único CanvasTexture nítido (1 textura leve em vez de 13)
+    // Compõe p01.png..p13.png num cartão flutuante independente (para rodar e dar zoom separado do fundo)
+    AFRAME.registerComponent('montar-grafico-ar2', {
+      init: function () {
+        var el = this.el;
+        var textoEstado = document.getElementById('texto-estado');
+        var alturaGrafico = 0.95;
+        var larguraGrafico = alturaGrafico * (1097 / 2389);
+
+        // Cartão próprio branco com moldura castanha suave para destacar o gráfico em 3D
+        var molduraGeo = new THREE.PlaneGeometry(larguraGrafico + 0.03, alturaGrafico + 0.03);
+        var molduraMat = new THREE.MeshBasicMaterial({ color: 0x622b1c, side: THREE.DoubleSide });
+        var molduraMesh = new THREE.Mesh(molduraGeo, molduraMat);
+        molduraMesh.position.set(0, 0, -0.002);
+        el.object3D.add(molduraMesh);
+
+        var fundoGrafGeo = new THREE.PlaneGeometry(larguraGrafico + 0.015, alturaGrafico + 0.015);
+        var fundoGrafMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+        var fundoGrafMesh = new THREE.Mesh(fundoGrafGeo, fundoGrafMat);
+        fundoGrafMesh.position.set(0, 0, 0);
+        el.object3D.add(fundoGrafMesh);
+
+        // Carregar p01..p13 e juntar num único CanvasTexture nítido
         var carregadas = new Array(13);
         var prontas = 0;
 
@@ -164,10 +182,10 @@
             transparent: true,
             alphaTest: 0.01,
             depthWrite: false,
-            side: THREE.DoubleSide
+            side: THREE.FrontSide
           });
           var grafMesh = new THREE.Mesh(grafGeo, grafMat);
-          grafMesh.position.set(0, 0, 0.008);
+          grafMesh.position.set(0, 0, 0.004);
           el.object3D.add(grafMesh);
         }
 
@@ -234,7 +252,7 @@
           panY = Math.max(-maxPan, Math.min(maxPan, panY));
           elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
           if (elPan) {
-            elPan.object3D.position.set(panX, panY, 0);
+            elPan.object3D.position.set(panX, panY, 0.22);
           }
         }
 
@@ -338,9 +356,10 @@
           xInicial = e.touches[0].clientX;
           yInicial = e.touches[0].clientY;
 
-          elPitch.object3D.rotation.x += deltaY * 0.01;
+          elPitch.object3D.rotation.x += deltaY * 0.012;
+          if (!elYaw) elYaw = document.getElementById('suporte-yaw');
           if (elYaw) {
-            elYaw.object3D.rotation.y += deltaX * 0.01;
+            elYaw.object3D.rotation.y += deltaX * 0.012;
           }
         }, { passive: false });
 
@@ -383,7 +402,11 @@
     device-orientation-permission-ui="enabled: false">
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
     <a-entity id="alvo" mindar-image-target="targetIndex: 0" gestor-alvo-ar2>
-      <a-entity id="suporte-pan" position="0 0 0">
+      <!-- Fundo fixo do alvo 2 (não roda nem se mistura com o gráfico) -->
+      <a-entity id="fundo-alvo2" position="0 0 0" fundo-alvo-ar2></a-entity>
+
+      <!-- Gráfico separado a flutuar à frente do fundo (roda 360° e dá zoom) -->
+      <a-entity id="suporte-pan" position="0 0 0.22">
         <a-entity id="suporte-pitch" position="0 0 0" rotation="0 0 0" rodar-zoom-ar2>
           <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
             <a-entity id="grafico-ar2" montar-grafico-ar2></a-entity>
