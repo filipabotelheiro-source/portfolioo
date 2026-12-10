@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portefólio de Filipa Freire — desenhista projetista, modelação 3D e produção audiovisual.">
+    <title>Filipa Freire | Portefólio</title>
+
+    <!-- Fontes Originais -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- CSS Integrado (Garante as fontes e cores mesmo sem ficheiro externo) -->
+    <style>
+        :root {
+            --bg-creme: #f7f3e7;
+            --texto-castanho: #622b1c;
+            --placeholder-card: #b68569;
+            --fonte-titulos: "Barlow Condensed", "Arial Narrow", sans-serif;
+            --fonte-corpo: "Libre Caslon Text", Georgia, serif;
+            --altura-header: 100px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--altura-header) + 20px);
+        }
+
+        body {
+            background-color: var(--bg-creme);
+            color: var(--texto-castanho);
+            font-family: var(--fonte-corpo);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .contentor {
+            width: min(1120px, 84%);
+            margin-inline: auto;
+        }
+
+        .secao {
+            padding-block: 85px;
+        }
+
+        .titulo-secao {
+            font-family: var(--fonte-titulos);
+            font-size: 38px;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 0.5px;
+            margin-bottom: 50px;
+        }
+
+        .saltar-conteudo {
+            position: fixed;
+            top: -150px;
+            left: 20px;
+            z-index: 100;
+            background: var(--bg-creme);
+            padding: 12px 18px;
+            border: 2px solid var(--texto-castanho);
+            font-family: var(--fonte-titulos);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .saltar-conteudo:focus {
+            top: 15px;
+        }
+
+        /* CABEÇALHO */
+        .cabecalho {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            width: 100%;
+            min-height: var(--altura-header);
+            padding: 25px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: transparent;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cabecalho.com-fundo,
+        .cabecalho.menu-aberto {
+            background-color: rgba(247, 243, 231, 0.98);
+            box-shadow: 0 4px 20px rgba(98, 43, 28, 0.08);
+        }
+
+        .logotipo {
+            display: flex;
+            align-items: center;
+            font-family: var(--fonte-titulos);
+            font-weight: 700;
+            line-height: 0.85;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .logotipo img {
+            width: auto;
+            height: 48px;
+        }
+
+        .menu-principal {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .menu-principal a {
+            position: relative;
+            font-family: var(--fonte-titulos);
+            font-size: 21px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        .menu-principal a::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: currentColor;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.2s ease;
+        }
+
+        .menu-principal a:hover::after,
+        .menu-principal a.ativo::after {
+            transform: scaleX(1);
+        }
+
+        .botao-menu {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--texto-castanho);
+            font-family: var(--fonte-titulos);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* NAVEGAÇÃO LATERAL */
+        .navegacao-lateral {
+            position: fixed;
+            top: 150px;
+            left: 22px;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 13px;
+            font-family: var(--fonte-titulos);
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .linha-vertical {
+            width: 1px;
+            height: 60px;
+            background-color: currentColor;
+            opacity: 0.6;
+        }
+
+        .navegacao-lateral a.ativo {
+            outline: 1px solid currentColor;
+            outline-offset: 4px;
+        }
+
+        .etiqueta-scroll {
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        /* CAPA HERO */
+        .capa {
+            position: relative;
+            height: 88vh;
+            min-height: 520px;
+            max-height: 1000px;
+            background-color: var(--placeholder-card);
+            overflow: hidden;
+        }
+
+        .capa > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .seta-scroll {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--bg-creme);
+            font-size: 38px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+        }
+
+        /* SOBRE MIM */
+        .sobre {
+            max-width: 980px;
+        }
+
+        .texto-biografia {
+            font-size: clamp(21px, 2.5vw, 32px);
+            line-height: 1.55;
+            text-align: justify;
+        }
+
+        /* GRELHA DE PROJETOS */
+        .grelha-projetos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 90px 60px;
+        }
+
+        .cartao-projeto {
+            position: relative;
+            display: block;
+            aspect-ratio: 1.65;
+            background-color: var(--placeholder-card);
+            overflow: hidden;
+            isolation: isolate;
+            box-shadow: 0 16px 32px rgba(36, 26, 22, 0.28);
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            width: 100%;
+        }
+
+        .cartao-projeto img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .cartao-projeto::after {
+            content: "";
+            position: absolute;
+            inset: 20% 0 0;
+            z-index: 1;
+            background: linear-gradient(transparent, rgba(24, 12, 9, 0.72));
+            pointer-events: none;
+        }
+
+        .cartao-projeto h3 {
+            position: absolute;
+            bottom: 20px;
+            left: 10px;
+            right: 10px;
+            z-index: 2;
+            color: var(--bg-creme);
+            font-family: var(--fonte-titulos);
+            font-size: 32px;
+            font-weight: 600;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+        }
+
+        .cartao-projeto:hover img {
+            transform: scale(1.05);
+        }
+
+        /* SOFTWARES */
+        .ferramentas {
+            padding-top: 100px;
+            padding-bottom: 120px;
+        }
+
+        .lista-softwares {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .lista-softwares li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--fonte-titulos);
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .icone-software {
+            display: grid;
+            place-items: center;
+            width: 74px;
+            height: 74px;
+            background-color: var(--texto-castanho);
+            color: var(--bg-creme);
+            border-radius: 14px;
+            font-family: var(--fonte-titulos);
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .icone-software small {
+            display: block;
+            font-size: 11px;
+            margin-top: -6px;
+            letter-spacing: 0.5px;
+        }
+
+        .icone-sketchup {
+            font-size: 46px;
+        }
+
+        .botao-topo {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 35;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--texto-castanho);
+            color: var(--bg-creme);
+            font-size: 24px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .botao-topo.visivel {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 1024px) {
+            :root { --altura-header: 85px; }
+            .cabecalho { padding: 18px 5%; }
+            .logotipo img { height: 42px; }
+            .menu-principal { gap: 22px; }
+            .menu-principal a { font-size: 18px; }
+            .navegacao-lateral { left: 12px; font-size: 16px; }
+            .contentor { width: 84%; }
+            .grelha-projetos { gap: 60px 35px; }
+        }
+
+        @media (max-width: 680px) {
+            :root { --altura-header: 76px; }
+            .cabecalho { padding: 16px 6%; }
+            .botao-menu { display: flex; }
+            .menu-principal {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 22px 6% 30px;
+                background-color: var(--bg-creme);
+                box-shadow: 0 12px 18px rgba(98, 43, 28, 0.08);
+            }
+            .menu-principal.aberto { display: flex; }
+            .menu-principal a { font-size: 24px; }
+            .navegacao-lateral { display: none; }
+            .capa { height: 80vh; min-height: 420px; }
+            .texto-biografia { font-size: 20px; text-align: left; }
+            .grelha-projetos { grid-template-columns: 1fr; gap: 32px; }
+            .cartao-projeto h3 { font-size: 28px; }
+            .ferramentas { padding-bottom: 80px; }
+        }
+    </style>
+</head>
+<body data-pagina="inicio">
+
+    <a class="saltar-conteudo" href="#sobre">Saltar para o conteúdo</a>
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho" id="cabecalho">
+        <a class="logotipo" href="#inicio" aria-label="Voltar ao início">
+            <img src="imagens/logotipo4.png" alt="Filipa Freire — Desenhista Projetista">
+        </a>
+
+        <button class="botao-menu" id="botao-menu" type="button" aria-expanded="false" aria-controls="menu-principal">
+            Menu <span aria-hidden="true">☰</span>
+        </button>
+
+        <nav class="menu-principal" id="menu-principal" aria-label="Navegação do portefólio">
+            <a href="#sobre">Sobre mim</a>
+            <a href="#projetos">Projetos</a>
+            <a href="#ferramentas">Ferramentas digitais</a>
+        </nav>
+    </header>
+
+    <!-- NAVEGAÇÃO LATERAL -->
+    <nav class="navegacao-lateral" aria-label="Secções">
+        <a href="#inicio">01</a>
+        <span class="linha-vertical"></span>
+        <a href="#sobre">02</a>
+        <a href="#projetos">03</a>
+        <a href="#ferramentas">04</a>
+        <span class="linha-vertical"></span>
+        <a href="#sobre" class="etiqueta-scroll">SCROLL ↓</a>
+    </nav>
+
+    <main>
+        <!-- 01: CAPA HERO -->
+        <section class="capa" id="inicio">
+            <img src="imagens/fundo.png" alt="Apresentação do portefólio">
+            <a class="seta-scroll" href="#sobre" aria-label="Descer para Sobre mim">↓</a>
+        </section>
+
+        <!-- 02: SOBRE MIM -->
+        <section class="sobre secao contentor" id="sobre">
+            <h1 class="titulo-secao">Sobre mim</h1>
+            <p class="texto-biografia">
+                Sou uma pessoa com conhecimentos nas áreas de design digital, modelação 3D e produção audiovisual. Tenho o 12.º ano concluído em Desenho Digital 3D e encontro-me atualmente a frequentar o curso de Design de Multimédia e Audiovisuais, onde continuo a desenvolver as minhas competências criativas e técnicas. Tenho conhecimentos na utilização de vários programas, nomeadamente AutoCAD, SketchUp, Adobe Illustrator, Adobe Photoshop e Adobe After Effects, que me permitem trabalhar em áreas como desenho técnico, modelação tridimensional, criação e edição de conteúdos digitais.
+            </p>
+        </section>
+
+        <!-- 03: PROJETOS -->
+        <section class="projetos secao contentor" id="projetos">
+            <h2 class="titulo-secao">Projetos</h2>
+            <div class="grelha-projetos">
+                <!-- CLICAR AQUI ABRE DE IMEDIATO A SEGUNDA PÁGINA (tenta Hydorscape.html e hydroscape.html) -->
+                <a class="cartao-projeto" 
+                   href="Hydorscape.html" 
+                   onclick="window.location.href='Hydorscape.html';" 
+                   aria-label="Abrir projeto Hydroscape">
+                    <img src="imagens/projeto 1.png" alt="Projeto Hydroscape">
+                    <h3>Hydroscape</h3>
+                </a>
+
+                <div class="cartao-projeto">
+                    <img src="imagens/projeto 2.png" alt="Projeto Fall House">
+                    <h3>Fall House</h3>
+                </div>
+
+                <div class="cartao-projeto">
+                    <img src="imagens/projeto 3.png" alt="Projeto House Rustic">
+                    <h3>House Rustic</h3>
+                </div>
+
+                <div class="cartao-projeto">
+                    <img src="imagens/projeto 4.png" alt="Projeto Stone House">
+                    <h3>Stone House</h3>
+                </div>
+
+                <div class="cartao-projeto">
+                    <img src="imagens/projeto 5.png" alt="Projeto Country House">
+                    <h3>Country House</h3>
+                </div>
+
+                <div class="cartao-projeto">
+                    <img src="imagens/projeto 6.png" alt="Projeto Modelações 2D">
+                    <h3>Modelações 2D</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04: SOFTWARES -->
+        <section class="ferramentas secao contentor" id="ferramentas">
+            <h2 class="titulo-secao">Softwares</h2>
+            <ul class="lista-softwares">
+                <li><span class="icone-software">Ai</span><span>Illustrator</span></li>
+                <li><span class="icone-software">Ps</span><span>Photoshop</span></li>
+                <li><span class="icone-software">Ae</span><span>After Effects</span></li>
+                <li><span class="icone-software icone-sketchup">⬡</span><span>SketchUp</span></li>
+                <li><span class="icone-software">A<small>CAD</small></span><span>AutoCAD</span></li>
+            </ul>
+        </section>
+    </main>
+
+    <a href="#inicio" class="botao-topo" id="botao-topo" aria-label="Voltar ao topo">↑</a>
+
+    <!-- SCRIPT DE CABEÇALHO E NAVEGAÇÃO -->
+    <script>
+        const cabecalho = document.getElementById("cabecalho");
+        const botaoTopo = document.getElementById("botao-topo");
+        const botaoMenu = document.getElementById("botao-menu");
+        const menuPrincipal = document.getElementById("menu-principal");
+
+        if (botaoMenu && menuPrincipal) {
+            botaoMenu.addEventListener("click", () => {
+                const aberto = menuPrincipal.classList.toggle("aberto");
+                cabecalho.classList.toggle("menu-aberto", aberto);
+            });
+        }
+
+        window.addEventListener("scroll", () => {
+            const scroll = window.scrollY;
+            if (cabecalho) cabecalho.classList.toggle("com-fundo", scroll > 40);
+            if (botaoTopo) botaoTopo.classList.toggle("visivel", scroll > 500);
+        }, { passive: true });
+    </script>
+</body>
+</html>

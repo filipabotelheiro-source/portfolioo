@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hydroscape — Projeto de arquitetura e modelação 3D por Filipa Freire.">
+    <title>Hydroscape | Filipa Freire</title>
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+
+
+    <style>
+        :root {
+            --bg-creme: #f7f3e7;
+            --texto-castanho: #622b1c;
+            --placeholder-card: #b68569;
+            --fonte-titulos: "Barlow Condensed", "Arial Narrow", sans-serif;
+            --fonte-corpo: "Libre Caslon Text", Georgia, serif;
+            --altura-header: 100px;
+        }
+
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+
+        body {
+            background-color: var(--bg-creme);
+            color: var(--texto-castanho);
+            font-family: var(--fonte-corpo);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+
+        a { color: inherit; text-decoration: none; }
+        img { display: block; width: 100%; height: auto; }
+
+
+        .cabecalho {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            width: 100%;
+            min-height: var(--altura-header);
+            padding: 25px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: transparent;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+
+        .cabecalho.com-fundo,
+        .cabecalho.menu-aberto {
+            background-color: rgba(247, 243, 231, 0.98);
+            box-shadow: 0 4px 20px rgba(98, 43, 28, 0.08);
+        }
+
+
+        .logotipo img { width: auto; height: 48px; }
+
+
+        .menu-principal { display: flex; align-items: center; gap: 36px; }
+
+
+        .menu-principal a {
+            position: relative;
+            font-family: var(--fonte-titulos);
+            font-size: 21px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+
+        .menu-principal a.ativo::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: currentColor;
+        }
+
+
+        .botao-menu {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--texto-castanho);
+            font-family: var(--fonte-titulos);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+
+        .apresentacao-projeto { padding-bottom: 80px; }
+
+
+        .capa-projeto-hero {
+            width: 100%;
+            background-color: var(--placeholder-card);
+        }
+
+
+        .capa-projeto-hero img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+
+        .contentor-projeto { width: min(1200px, 90%); margin-inline: auto; padding-top: 75px; }
+
+
+        .titulo-projeto-principal {
+            font-family: var(--fonte-titulos);
+            font-size: 52px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 70px;
+        }
+
+
+        .bloco-tecnico {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+            align-items: center;
+            gap: 45px;
+            margin-block: 60px;
+        }
+
+
+        .titulo-tecnico-linha {
+            font-family: var(--fonte-titulos);
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.15;
+            border-bottom: 2.5px solid var(--texto-castanho);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+
+        .subtitulo-tecnico { font-family: var(--fonte-titulos); font-size: 24px; font-weight: 600; margin-bottom: 22px; }
+        .paragrafo-tecnico { font-family: Arial, sans-serif; font-size: 16px; line-height: 1.65; color: #2b221d; }
+        .coluna-imagem-tecnica img { max-height: 720px; object-fit: contain; margin: 0 auto; }
+
+
+        .bloco-diagrama-central { margin-block: 110px; }
+        .bloco-diagrama-central img { max-height: 850px; object-fit: contain; margin: 0 auto; }
+
+
+        .bloco-urbanidade {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            align-items: start;
+            gap: 60px;
+            margin-block: 70px;
+        }
+
+
+        .titulo-urbanidade { font-family: var(--fonte-titulos); font-size: 34px; font-weight: 700; line-height: 1.15; margin-bottom: 14px; }
+        .subtitulo-urbanidade { font-family: var(--fonte-titulos); font-size: 21px; font-weight: 600; margin-bottom: 8px; }
+        .tag-localizacao { font-family: var(--fonte-titulos); font-size: 21px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 30px; }
+        .detalhe-isometria img { max-height: 480px; object-fit: contain; margin-bottom: 35px; }
+
+
+        .bloco-experiencias-ar { display: flex; align-items: center; gap: 24px; margin-top: 35px; }
+
+
+        .rotulo-ar {
+            font-family: var(--fonte-titulos);
+            font-size: 20px;
+            font-weight: 700;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            letter-spacing: 1px;
+        }
+
+
+        .grupo-botoes-ar { display: flex; flex-direction: column; gap: 14px; }
+
+
+        .botao-ar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            background-color: var(--texto-castanho);
+            color: var(--bg-creme);
+            font-family: var(--fonte-titulos);
+            font-size: 19px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 6px;
+            transition: background-color 0.25s ease, transform 0.2s ease;
+            box-shadow: 0 4px 12px rgba(98, 43, 28, 0.15);
+        }
+
+
+        .botao-ar:hover { background-color: #4a1f14; transform: translateY(-2px); }
+
+
+        .coluna-urbanidade-mapa img { max-height: 860px; object-fit: contain; }
+
+
+        .galeria-renders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 110px; }
+        .render-vertical img { width: 100%; aspect-ratio: 0.78; object-fit: cover; background-color: #e8dfcf; }
+        .render-panoramico { grid-column: 1 / -1; }
+        .render-panoramico img { width: 100%; height: auto; object-fit: cover; }
+
+
+        .rodape-projeto { padding-block: 60px 40px; text-align: center; }
+
+
+        .link-voltar {
+            display: inline-block;
+            font-family: var(--fonte-titulos);
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+
+        .link-voltar:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+
+        .botao-topo {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 35;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--texto-castanho);
+            color: var(--bg-creme);
+            font-size: 24px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+
+        .botao-topo.visivel { opacity: 1; visibility: visible; }
+
+
+        @media (max-width: 1024px) {
+            .bloco-tecnico, .bloco-urbanidade { grid-template-columns: 1fr; gap: 30px; }
+        }
+
+
+        @media (max-width: 680px) {
+            .botao-menu { display: flex; }
+            .menu-principal {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 22px 6% 30px;
+                background-color: var(--bg-creme);
+            }
+            .menu-principal.aberto { display: flex; }
+            .galeria-renders { grid-template-columns: 1fr; }
+            .titulo-projeto-principal { font-size: 40px; }
+        }
+    </style>
+</head>
+<body data-pagina="projeto">
+
+
+    <header class="cabecalho" id="cabecalho">
+        <a class="logotipo" href="index.html#inicio" aria-label="Voltar à página inicial">
+            <img src="imagens/logotipo4.png" alt="Filipa Freire — Desenhista Projetista">
+        </a>
+
+
+        <button class="botao-menu" id="botao-menu" type="button" aria-expanded="false">Menu ☰</button>
+
+
+        <nav class="menu-principal" id="menu-principal">
+            <a href="index.html#sobre">Sobre mim</a>
+            <a href="index.html#projetos" class="ativo">Projetos</a>
+            <a href="index.html#ferramentas">Ferramentas digitais</a>
+        </nav>
+    </header>
+
+
+    <main id="inicio">
+        <article class="apresentacao-projeto">
+
+
+            <div class="capa-projeto-hero">
+                <img src="fundopag2.jpg" alt="Hydroscape — imagem alvo de Realidade Aumentada" fetchpriority="high">
+            </div>
+
+
+            <div class="contentor-projeto">
+                <h1 class="titulo-projeto-principal">HYDROSCAPE</h1>
+
+
+                <section class="bloco-tecnico">
+                    <div class="coluna-texto-tecnico">
+                        <h2 class="titulo-tecnico-linha">SEÇÕES 3D EXPLODIDAS</h2>
+                        <h3 class="subtitulo-tecnico">TIPOLOGIAS</h3>
+                        <p class="paragrafo-tecnico">
+                            Cortes axonométricos 3D destacam a estrutura interna do edifício através de perfis vermelhos, revelando a ligação entre coberturas orgânicas e espaços interiores em vários níveis, como átrios, terraços e auditórios. Wireframes e cotas de nível complementam a representação, explicando a organização espacial e estrutural do projeto.
+                        </p>
+                    </div>
+                    <div class="coluna-imagem-tecnica">
+                        <img src="imagens/grelha.png" alt="Cortes axonométricos 3D">
+                    </div>
+                </section>
+
+
+                <section class="bloco-diagrama-central">
+                    <img src="imagens/cruz.png" alt="Diagrama axonométrico em cruz">
+                </section>
+
+
+                <section class="bloco-urbanidade">
+                    <div class="coluna-urbanidade-texto">
+                        <h2 class="titulo-urbanidade">DA INDÚSTRIA PARA<br>A URBANIDADE</h2>
+                        <h3 class="subtitulo-urbanidade">UMA LIGAÇÃO ENTRE PRODUÇÃO E COMUNIDADE</h3>
+                        <div class="titulo-tecnico-linha" aria-hidden="true"></div>
+                        <p class="tag-localizacao">HYDROSCAPE | NILO ARTIFICIAL, CAIRO</p>
+
+
+                        <div class="detalhe-isometria">
+                            <img src="imagens/detalhe.png" alt="Esquema isométrico com cotas">
+                        </div>
+
+
+                        <div class="bloco-experiencias-ar">
+                            <span class="rotulo-ar">EXPERIÊNCIAS AR</span>
+                            <div class="grupo-botoes-ar">
+                                <a href="ar1.html" class="botao-ar">Experiência AR 1</a>
+                                <a href="Ar2/ar2.html" class="botao-ar">Experiência AR 2</a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="coluna-urbanidade-mapa">
+                        <img src="imagens/mapa.png" alt="Mapa Nilo Artificial, Cairo">
+                    </div>
+                </section>
+
+
+                <section class="galeria-renders">
+                    <div class="render-vertical">
+                        <img src="imagens/img1.png" alt="Interior do átrio">
+                    </div>
+                    <div class="render-vertical">
+                        <img src="imagens/img2.png" alt="Exterior com passadiço">
+                    </div>
+                    <div class="render-panoramico">
+                        <img src="imagens/img3.png" alt="Visão noturna panorâmica">
+                    </div>
+                </section>
+
+
+                <footer class="rodape-projeto">
+                    <a href="index.html#projetos" class="link-voltar">← Voltar a todos os projetos</a>
+                </footer>
+            </div>
+        </article>
+    </main>
+
+
+    <a href="#inicio" class="botao-topo" id="botao-topo" aria-label="Voltar ao topo">↑</a>
+
+
+    <script>
+        var cab = document.getElementById("cabecalho");
+        var topo = document.getElementById("botao-topo");
+        var btnMenu = document.getElementById("botao-menu");
+        var menu = document.getElementById("menu-principal");
+
+
+        btnMenu.addEventListener("click", function () {
+            var aberto = menu.classList.toggle("aberto");
+            cab.classList.toggle("menu-aberto", aberto);
+            btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
+        });
+
+
+        window.addEventListener("scroll", function () {
+            var s = window.scrollY;
+            cab.classList.toggle("com-fundo", s > 40);
+            topo.classList.toggle("visivel", s > 500);
+        }, { passive: true });
+    </script>
+</body>
+</html>

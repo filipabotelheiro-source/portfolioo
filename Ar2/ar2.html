@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydroscape — Experiência AR 2</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+  body { margin: 0; overflow: hidden; }
+  #voltar { position: fixed; top: 16px; left: 16px; z-index: 10; padding: 10px 20px; background: rgba(98,43,28,.9); color: #f7f3e7; text-decoration: none; border-radius: 999px; font-family: Arial, sans-serif; }
+  #dica { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10; padding: 10px 18px; background: rgba(98,43,28,.9); color: #f7f3e7; font-family: Arial, sans-serif; border-radius: 999px; text-align: center; }
+</style>
+</head>
+<body>
+<a id="voltar" href="../Hydorscape.html">← Voltar</a>
+<div id="dica">Aponta a câmara para a imagem no telemóvel</div>
+
+<a-scene mindar-image="imageTargetSrc: ./alvo2.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-entity id="alvo" mindar-image-target="targetIndex: 0">
+    <a-entity id="camadas"></a-entity>
+  </a-entity>
+</a-scene>
+
+<script>
+  const FICHEIROS = [];
+  for (let i = 1; i <= 13; i++) FICHEIROS.push('p' + String(i).padStart(2, '0') + '.png');
+
+  const ALTURA = 1.4;
+  const INTERVALO = 350;
+  const DURACAO = 600;
+
+  const alvo = document.getElementById('alvo');
+  const grupo = document.getElementById('camadas');
+  const dica = document.getElementById('dica');
+  const camadas = [];
+  let timers = [];
+
+  const base = new Image();
+  base.onload = () => {
+    const largura = ALTURA * (base.naturalWidth / base.naturalHeight);
+    FICHEIROS.forEach((f, i) => {
+      const el = document.createElement('a-image');
+      el.setAttribute('src', f);
+      el.setAttribute('width', largura);
+      el.setAttribute('height', ALTURA);
+      el.setAttribute('material', 'opacity: 0; transparent: true; alphaTest: 0.01');
+      el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
+      grupo.appendChild(el);
+      camadas.push(el);
+    });
+  };
+  base.onerror = () => { dica.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).'; };
+  base.src = FICHEIROS[0];
+
+  function mostrar() {
+    camadas.forEach((el, i) => {
+      timers.push(setTimeout(() => {
+        const z = 0.01 + i * 0.002;
+        el.setAttribute('animation__fade', { property: 'material.opacity', from: 0, to: 1, dur: DURACAO, easing: 'easeOutQuad' });
+        el.setAttribute('animation__desce', { property: 'position', from: '0 0.25 ' + z, to: '0 0 ' + z, dur: DURACAO, easing: 'easeOutCubic' });
+      }, i * INTERVALO));
+    });
+  }
+
+  function reiniciar() {
+    timers.forEach(clearTimeout); timers = [];
+    camadas.forEach(el => {
+      el.removeAttribute('animation__fade');
+      el.removeAttribute('animation__desce');
+      el.setAttribute('material', 'opacity', 0);
+    });
+  }
+
+  alvo.addEventListener('targetFound', () => { dica.style.display = 'none'; reiniciar(); mostrar(); });
+  alvo.addEventListener('targetLost', () => { dica.style.display = 'block'; reiniciar(); });
+</script>
+</body>
+</html>

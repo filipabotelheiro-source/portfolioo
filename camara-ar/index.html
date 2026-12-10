@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Câmara AR - Portfólio</title>
+    <!-- Bibliotecas gratuitas para Realidade Aumentada -->
+    <script src="https://aframe.io"></script>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Cena de Realidade Aumentada -->
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+    >
+      <!-- Carregamento do Modelo 3D -->
+      <a-assets>
+        <a-asset-item id="meuModelo" src="./modelo.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- Câmara fixa sem controlos manuais -->
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- Onde o modelo aparece quando a imagem target é detetada -->
+      
+        <a-gltf-model
+          src="#meuModelo"
+          position="0 0 0"
+          rotation="90 0 0"
+          scale="0.5 0.5 0.5"
+        ></a-gltf-model>
+      
+    </a-scene>
+  </body>
+</html>
