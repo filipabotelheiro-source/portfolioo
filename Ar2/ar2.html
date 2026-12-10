@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Hydroscape — Experiência AR 2</title>
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
   <style>
     body {
       margin: 0;
@@ -93,6 +93,106 @@
         this.el.addEventListener('targetLost', function () {
           if (texto) texto.textContent = 'Aponta a câmara para o alvo 2 impresso.';
         });
+      }
+    });
+
+    // Compõe p01.png..p13.png num único canvas leve sobre o fundo do alvo 2 (mapa.png)
+    AFRAME.registerComponent('montar-grafico-ar2', {
+      init: function () {
+        var el = this.el;
+        var textoEstado = document.getElementById('texto-estado');
+        var larguraMapa = 0.72;
+        var alturaMapa = larguraMapa * (1080 / 638);
+        var alturaGrafico = alturaMapa * 0.94;
+        var larguraGrafico = alturaGrafico * (1097 / 2389);
+
+        // 1. Cartão branco sólido atrás para o gráfico nunca ficar transparente sobre a câmara
+        var baseGeo = new THREE.PlaneGeometry(larguraMapa, alturaMapa);
+        var baseMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+        var baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.position.set(0, 0, 0);
+        el.object3D.add(baseMesh);
+
+        // 2. Imagem do alvo 2 (mapa.png) como fundo suavizado para destacar o gráfico
+        var loader = new THREE.TextureLoader();
+        loader.load('../imagens/mapa.png', function (texMapa) {
+          if (THREE.SRGBColorSpace) {
+            texMapa.colorSpace = THREE.SRGBColorSpace;
+          } else {
+            texMapa.encoding = THREE.sRGBEncoding;
+          }
+          var mapaGeo = new THREE.PlaneGeometry(larguraMapa, alturaMapa);
+          var mapaMat = new THREE.MeshBasicMaterial({
+            map: texMapa,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          var mapaMesh = new THREE.Mesh(mapaGeo, mapaMat);
+          mapaMesh.position.set(0, 0, 0.002);
+          el.object3D.add(mapaMesh);
+        });
+
+        // 3. Carregar p01..p13 e juntar num único CanvasTexture nítido (1 textura leve em vez de 13)
+        var carregadas = new Array(13);
+        var prontas = 0;
+
+        function construirTexturaUnica() {
+          var w = 1097;
+          var h = 2389;
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          for (var j = 0; j < 13; j++) {
+            if (carregadas[j]) {
+              ctx.drawImage(carregadas[j], 0, 0, w, h);
+            }
+          }
+          var texGrafico = new THREE.CanvasTexture(canvas);
+          if (THREE.SRGBColorSpace) {
+            texGrafico.colorSpace = THREE.SRGBColorSpace;
+          } else {
+            texGrafico.encoding = THREE.sRGBEncoding;
+          }
+          texGrafico.needsUpdate = true;
+
+          var grafGeo = new THREE.PlaneGeometry(larguraGrafico, alturaGrafico);
+          var grafMat = new THREE.MeshBasicMaterial({
+            map: texGrafico,
+            transparent: true,
+            alphaTest: 0.01,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          var grafMesh = new THREE.Mesh(grafGeo, grafMat);
+          grafMesh.position.set(0, 0, 0.008);
+          el.object3D.add(grafMesh);
+        }
+
+        for (var i = 0; i < 13; i++) {
+          (function (idx) {
+            var img = new Image();
+            img.onload = function () {
+              carregadas[idx] = img;
+              prontas++;
+              if (prontas === 13) {
+                construirTexturaUnica();
+              }
+            };
+            img.onerror = function () {
+              prontas++;
+              if (textoEstado) {
+                textoEstado.textContent = 'Erro ao carregar camada p' + String(idx + 1).padStart(2, '0') + '.png';
+              }
+              if (prontas === 13) {
+                construirTexturaUnica();
+              }
+            };
+            img.src = 'p' + String(idx + 1).padStart(2, '0') + '.png';
+          })(i);
+        }
       }
     });
 
@@ -286,42 +386,11 @@
       <a-entity id="suporte-pan" position="0 0 0">
         <a-entity id="suporte-pitch" position="0 0 0" rotation="0 0 0" rodar-zoom-ar2>
           <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
-            <a-entity id="camadas"></a-entity>
+            <a-entity id="grafico-ar2" montar-grafico-ar2></a-entity>
           </a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
   </a-scene>
-
-  <script>
-    const FICHEIROS = [];
-    for (let i = 1; i <= 13; i++) {
-      FICHEIROS.push('p' + String(i).padStart(2, '0') + '.png');
-    }
-
-    const ALTURA = 1.0;
-    const grupo = document.getElementById('camadas');
-    const textoEstado = document.getElementById('texto-estado');
-
-    const base = new Image();
-    base.onload = () => {
-      const largura = ALTURA * (base.naturalWidth / base.naturalHeight);
-      FICHEIROS.forEach((f, i) => {
-        const el = document.createElement('a-image');
-        el.setAttribute('src', f);
-        el.setAttribute('width', largura);
-        el.setAttribute('height', ALTURA);
-        el.setAttribute('material', 'opacity: 1; transparent: true; alphaTest: 0.01; depthWrite: false; side: double');
-        el.setAttribute('position', '0 0 ' + (0.01 + i * 0.002));
-        grupo.appendChild(el);
-      });
-    };
-    base.onerror = () => {
-      if (textoEstado) {
-        textoEstado.textContent = 'Não encontrei os PNG das camadas (p01.png ... p13.png).';
-      }
-    };
-    base.src = FICHEIROS[0];
-  </script>
 </body>
 </html>
