@@ -36,7 +36,8 @@
       pointer-events: none;
     }
 
-    .botao-voltar {
+    .botao-voltar,
+    .botao-centrar {
       pointer-events: auto;
       touch-action: manipulation;
       background: rgba(98, 43, 28, 0.85);
@@ -48,6 +49,7 @@
       font-weight: 600;
       text-decoration: none;
       backdrop-filter: blur(4px);
+      cursor: pointer;
     }
 
     /* Caixa inferior de aviso idêntica ao vídeo da tua colega */
@@ -148,20 +150,26 @@
       }
     });
 
-    // Mantém o modelo estático, permite rodar 360° (1 dedo) e dar zoom (2 dedos) sem entortar
+    // Mantém o modelo estático, permite rodar 360° (1 dedo), mover e dar zoom em qualquer zona (2 dedos)
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var elPitch = this.el;
         var elYaw = document.getElementById('suporte-yaw');
+        var elPan = document.getElementById('suporte-pan');
+        var botaoCentrar = document.getElementById('botao-centrar');
         var ativo = false;
         var pinchAtivo = false;
         var usouTouchPinch = false;
         var xInicial = 0;
         var yInicial = 0;
+        var midXInicial = 0;
+        var midYInicial = 0;
         var distanciaInicial = 0;
         var zoomAtual = 1;
         var zoomInicial = 1;
         var gestureZoomInicial = 1;
+        var panX = 0;
+        var panY = 0;
         var ZOOM_MIN = 0.25;
         var ZOOM_MAX = 15.0;
 
@@ -169,8 +177,45 @@
           return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
         }
 
-        function aplicarZoom(z) {
-          elPitch.object3D.scale.set(z, z, z);
+        function fatorEcra() {
+          return 1 / Math.max(1, Math.min(window.innerWidth, window.innerHeight));
+        }
+
+        function atualizarTransform() {
+          var maxPan = 0.25 * zoomAtual + 0.35;
+          panX = Math.max(-maxPan, Math.min(maxPan, panX));
+          panY = Math.max(-maxPan, Math.min(maxPan, panY));
+          elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
+          if (elPan) {
+            elPan.object3D.position.set(panX, panY, 0);
+          }
+        }
+
+        function aplicarZoomNoPonto(novoZoom, clientX, clientY) {
+          var zAnterior = zoomAtual;
+          zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, novoZoom));
+          if (zAnterior > 0) {
+            var fator = fatorEcra();
+            var k = zoomAtual / zAnterior;
+            var px = (clientX - window.innerWidth * 0.5) * fator;
+            var py = -(clientY - window.innerHeight * 0.5) * fator;
+            panX = px - (px - panX) * k;
+            panY = py - (py - panY) * k;
+          }
+          atualizarTransform();
+        }
+
+        if (botaoCentrar) {
+          botaoCentrar.addEventListener('click', function () {
+            panX = 0;
+            panY = 0;
+            zoomAtual = 1;
+            atualizarTransform();
+            elPitch.object3D.rotation.set(THREE.MathUtils.degToRad(25), 0, 0);
+            if (elYaw) {
+              elYaw.object3D.rotation.set(0, 0, 0);
+            }
+          });
         }
 
         document.addEventListener('gesturestart', function (e) {
@@ -184,13 +229,14 @@
           if (e.cancelable) e.preventDefault();
           if (usouTouchPinch) return;
           if (typeof e.scale === 'number' && e.scale > 0) {
-            zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, gestureZoomInicial * e.scale));
-            aplicarZoom(zoomAtual);
+            var cx = typeof e.clientX === 'number' ? e.clientX : window.innerWidth * 0.5;
+            var cy = typeof e.clientY === 'number' ? e.clientY : window.innerHeight * 0.5;
+            aplicarZoomNoPonto(gestureZoomInicial * e.scale, cx, cy);
           }
         }, { passive: false });
 
         document.addEventListener('touchstart', function (e) {
-          if (e.target && e.target.closest && e.target.closest('.botao-voltar')) return;
+          if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
           if (e.touches.length === 1) {
             ativo = true;
             pinchAtivo = false;
@@ -202,6 +248,8 @@
             pinchAtivo = true;
             usouTouchPinch = true;
             distanciaInicial = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            midXInicial = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+            midYInicial = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
             zoomInicial = zoomAtual;
           }
         }, { passive: false });
@@ -210,17 +258,28 @@
           if (e.touches.length === 2) {
             if (e.cancelable) e.preventDefault();
             var novaDistancia = distanciaEntreDedos(e.touches[0], e.touches[1]);
+            var novoMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+            var novoMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
             if (!pinchAtivo) {
               ativo = false;
               pinchAtivo = true;
               usouTouchPinch = true;
               distanciaInicial = novaDistancia;
+              midXInicial = novoMidX;
+              midYInicial = novoMidY;
               zoomInicial = zoomAtual;
               return;
             }
+            var fator = fatorEcra();
+            panX += (novoMidX - midXInicial) * fator;
+            panY -= (novoMidY - midYInicial) * fator;
+            midXInicial = novoMidX;
+            midYInicial = novoMidY;
+
             if (distanciaInicial > 0) {
-              zoomAtual = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomInicial * (novaDistancia / distanciaInicial)));
-              aplicarZoom(zoomAtual);
+              aplicarZoomNoPonto(zoomInicial * (novaDistancia / distanciaInicial), novoMidX, novoMidY);
+            } else {
+              atualizarTransform();
             }
             return;
           }
@@ -259,6 +318,7 @@
   <!-- Barra de navegação superior -->
   <header class="barra-topo">
     <a class="botao-voltar" href="Hydorscape.html">← Voltar ao portefólio</a>
+    <button type="button" class="botao-centrar" id="botao-centrar">Centrar</button>
   </header>
 
   <!-- Caixa de instrução inferior -->
@@ -283,9 +343,11 @@
 
     <!-- O modelo 3D fica fixo e centrado sobre o alvo1 -->
     <a-entity mindar-image-target="targetIndex: 0" gestor-alvo>
-      <a-entity id="suporte-pitch" position="0 0 0" rotation="25 0 0" rodar-touch>
-        <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
-          <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
+      <a-entity id="suporte-pan" position="0 0 0">
+        <a-entity id="suporte-pitch" position="0 0 0" rotation="25 0 0" rodar-touch>
+          <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
+            <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
+          </a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
