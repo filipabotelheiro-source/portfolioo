@@ -18,6 +18,12 @@
 
     a-scene, .a-canvas {
       touch-action: none;
+      cursor: grab;
+    }
+
+    body.arrastando a-scene,
+    body.arrastando .a-canvas {
+      cursor: grabbing;
     }
 
     .barra-topo {
@@ -295,6 +301,8 @@
         var botaoCentrar = document.getElementById('botao-centrar');
 
         var ativo = false;
+        var ratoAtivo = false;
+        var ratoPan = false;
         var pinchAtivo = false;
         var usouTouchPinch = false;
         var xInicial = 0;
@@ -458,6 +466,54 @@
           pinchAtivo = false;
           usouTouchPinch = false;
         });
+
+        // Suporte para rato e trackpad no PC (arrastar roda 360° horizontal/vertical; roda dá zoom; Shift+arrastar move)
+        document.addEventListener('mousedown', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
+          if (e.button !== 0 && e.button !== 1) return;
+          ratoAtivo = true;
+          ratoPan = (e.button === 1) || e.shiftKey;
+          xInicial = e.clientX;
+          yInicial = e.clientY;
+          document.body.classList.add('arrastando');
+        });
+
+        document.addEventListener('mousemove', function (e) {
+          if (!ratoAtivo) return;
+          var deltaX = e.clientX - xInicial;
+          var deltaY = e.clientY - yInicial;
+          xInicial = e.clientX;
+          yInicial = e.clientY;
+
+          if (ratoPan) {
+            var fator = fatorEcra();
+            panX += deltaX * fator;
+            panY -= deltaY * fator;
+            atualizarTransform();
+            return;
+          }
+
+          elPitch.object3D.rotation.x += deltaY * 0.015;
+          if (!elYaw) elYaw = document.getElementById('suporte-yaw');
+          if (elYaw) {
+            elYaw.object3D.rotation.y += deltaX * 0.015;
+          }
+        });
+
+        function terminarRato() {
+          ratoAtivo = false;
+          ratoPan = false;
+          document.body.classList.remove('arrastando');
+        }
+        document.addEventListener('mouseup', terminarRato);
+        window.addEventListener('blur', terminarRato);
+
+        document.addEventListener('wheel', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.barra-topo')) return;
+          if (e.cancelable) e.preventDefault();
+          var fatorZoom = Math.exp(-e.deltaY * 0.002);
+          aplicarZoomNoPonto(zoomAtual * fatorZoom, e.clientX, e.clientY);
+        }, { passive: false });
       }
     });
   </script>
