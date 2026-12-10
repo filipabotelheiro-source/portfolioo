@@ -131,7 +131,7 @@
       }
     });
 
-    // Compõe p01.png..p13.png num cartão flutuante independente (para rodar e dar zoom separado do fundo)
+    // Compõe p01.png..p13.png num único PNG transparente flutuante (sem fundo, separado do mapa atrás)
     AFRAME.registerComponent('montar-grafico-ar2', {
       init: function () {
         var el = this.el;
@@ -139,20 +139,7 @@
         var alturaGrafico = 0.95;
         var larguraGrafico = alturaGrafico * (1097 / 2389);
 
-        // Cartão próprio branco com moldura castanha suave para destacar o gráfico em 3D
-        var molduraGeo = new THREE.PlaneGeometry(larguraGrafico + 0.03, alturaGrafico + 0.03);
-        var molduraMat = new THREE.MeshBasicMaterial({ color: 0x622b1c, side: THREE.DoubleSide });
-        var molduraMesh = new THREE.Mesh(molduraGeo, molduraMat);
-        molduraMesh.position.set(0, 0, -0.002);
-        el.object3D.add(molduraMesh);
-
-        var fundoGrafGeo = new THREE.PlaneGeometry(larguraGrafico + 0.015, alturaGrafico + 0.015);
-        var fundoGrafMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-        var fundoGrafMesh = new THREE.Mesh(fundoGrafGeo, fundoGrafMat);
-        fundoGrafMesh.position.set(0, 0, 0);
-        el.object3D.add(fundoGrafMesh);
-
-        // Carregar p01..p13 e juntar num único CanvasTexture nítido
+        // Carregar p01..p13 e juntar num único CanvasTexture transparente nítido
         var carregadas = new Array(13);
         var prontas = 0;
 
@@ -182,10 +169,10 @@
             transparent: true,
             alphaTest: 0.01,
             depthWrite: false,
-            side: THREE.FrontSide
+            side: THREE.DoubleSide
           });
           var grafMesh = new THREE.Mesh(grafGeo, grafMat);
-          grafMesh.position.set(0, 0, 0.004);
+          grafMesh.position.set(0, 0, 0);
           el.object3D.add(grafMesh);
         }
 
