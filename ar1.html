@@ -10,9 +10,11 @@
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
 
   <style>
-    body {
+    html, body {
       margin: 0;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: #000;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -32,6 +34,7 @@
 
     .botao-voltar {
       pointer-events: auto;
+      touch-action: manipulation;
       background: rgba(98, 43, 28, 0.85);
       color: #f7f3e7;
       border: 1px solid rgba(247, 243, 231, 0.4);
@@ -141,25 +144,38 @@
       }
     });
 
-    // Roda 360° continuamente no centro e permite rodar manualmente com o dedo
+    // Roda 360° continuamente no centro e permite rodar 360° na horizontal e vertical com o dedo
     AFRAME.registerComponent('rodar-touch', {
       init: function () {
         var el = this.el;
         var ativo = false;
         var xInicial = 0;
+        var yInicial = 0;
+        var eixoX = new THREE.Vector3(1, 0, 0);
+        var eixoY = new THREE.Vector3(0, 1, 0);
+        var qX = new THREE.Quaternion();
+        var qY = new THREE.Quaternion();
 
         window.addEventListener('touchstart', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.botao-voltar')) return;
           if (e.touches.length === 1) {
             ativo = true;
             xInicial = e.touches[0].clientX;
+            yInicial = e.touches[0].clientY;
           }
         }, { passive: true });
 
         window.addEventListener('touchmove', function (e) {
           if (!ativo || e.touches.length !== 1) return;
           var deltaX = e.touches[0].clientX - xInicial;
-          el.object3D.rotation.y += deltaX * 0.01;
+          var deltaY = e.touches[0].clientY - yInicial;
           xInicial = e.touches[0].clientX;
+          yInicial = e.touches[0].clientY;
+
+          qY.setFromAxisAngle(eixoY, deltaX * 0.01);
+          qX.setFromAxisAngle(eixoX, deltaY * 0.01);
+          el.object3D.quaternion.premultiply(qY).premultiply(qX);
+          el.object3D.quaternion.normalize();
         }, { passive: true });
 
         window.addEventListener('touchend', function () { ativo = false; });
@@ -168,7 +184,7 @@
       },
       tick: function (time, delta) {
         if (this._ativo && this._ativo()) return;
-        this.el.object3D.rotation.y += (delta || 16) * 0.00045;
+        this.el.object3D.rotateY((delta || 16) * 0.00045);
       }
     });
   </script>
@@ -202,10 +218,8 @@
 
     <!-- O modelo 3D fica fixo e centrado sobre o alvo1 -->
     <a-entity mindar-image-target="targetIndex: 0" gestor-alvo>
-      <a-entity position="0 0 0" rotation="25 0 0">
-        <a-entity id="suporte-rotacao" position="0 0 0" rotation="0 0 0" rodar-touch>
-          <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
-        </a-entity>
+      <a-entity id="suporte-rotacao" position="0 0 0" rotation="25 0 0" rodar-touch>
+        <a-gltf-model src="#meuModelo" visible="false" centralizar-modelo="tamanho: 0.45"></a-gltf-model>
       </a-entity>
     </a-entity>
 
