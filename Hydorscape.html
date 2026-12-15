@@ -205,6 +205,8 @@
             padding: 12px 24px;
             background-color: var(--texto-castanho);
             color: var(--bg-creme);
+            border: none;
+            cursor: pointer;
             font-family: var(--fonte-titulos);
             font-size: 19px;
             font-weight: 600;
@@ -371,6 +373,62 @@
         }
 
 
+        /* VISUALIZADOR DA IMAGEM ALVO AR 1 */
+        .modal-alvo1 {
+            position: fixed;
+            inset: 0;
+            z-index: 220;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 20px;
+            background-color: rgba(24, 12, 9, 0.92);
+            backdrop-filter: blur(6px);
+        }
+
+
+        .modal-alvo1.aberto { display: flex; }
+
+
+        .modal-alvo1 img {
+            width: auto;
+            max-width: min(1100px, 94vw);
+            max-height: 78vh;
+            object-fit: contain;
+            border-radius: 6px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+
+        .modal-alvo1-barra {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--bg-creme);
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            text-align: center;
+        }
+
+
+        .modal-alvo1-barra .botao-como-usar {
+            color: var(--bg-creme);
+            border-color: var(--bg-creme);
+            padding: 8px 16px;
+            font-size: 16px;
+        }
+
+
+        .modal-alvo1-barra .botao-como-usar:hover {
+            background-color: var(--bg-creme);
+            color: var(--texto-castanho);
+        }
+
+
         .coluna-urbanidade-mapa img { max-height: 860px; object-fit: contain; }
 
 
@@ -512,7 +570,7 @@
                             <span class="rotulo-ar">EXPERIÊNCIAS AR</span>
                             <div class="grupo-botoes-ar">
                                 <div class="linha-ar">
-                                    <a href="ar1.html" class="botao-ar">Experiência AR 1</a>
+                                    <button type="button" class="botao-ar" id="botao-alvo-ar1">Experiência AR 1</button>
                                     <button type="button" class="botao-como-usar" data-guia="ar1">Como usar</button>
                                 </div>
                                 <div class="linha-ar">
@@ -578,6 +636,17 @@
     </div>
 
 
+    <!-- VISUALIZADOR DA IMAGEM ALVO AR 1 (PARA LER COM O TELEMÓVEL) -->
+    <div class="modal-alvo1" id="modal-alvo1" role="dialog" aria-modal="true" aria-label="Imagem alvo Experiência AR 1">
+        <img src="fundopag2.jpg" alt="Hydroscape — imagem alvo da Experiência AR 1">
+        <div class="modal-alvo1-barra">
+            <span>Aponta a câmara do telemóvel (<strong>ar1.html</strong>) para esta imagem para ver o modelo 3D.</span>
+            <a href="ar1.html" class="botao-como-usar">Abrir câmara (telemóvel)</a>
+            <button type="button" class="botao-como-usar" id="modal-alvo1-fechar">Fechar ✕</button>
+        </div>
+    </div>
+
+
     <script>
         var cab = document.getElementById("cabecalho");
         var topo = document.getElementById("botao-topo");
@@ -605,13 +674,14 @@
                 titulo: "Como usar — Experiência AR 1",
                 img: "fundopag2.jpg",
                 alvoTitulo: "Alvo 1: Imagem de capa do projeto",
-                alvoDesc: "Aponta a câmara para a imagem grande no topo desta página Hydroscape (no ecrã do computador ou impressa).",
+                alvoDesc: "Podes ir lá acima ler a imagem em grande no topo desta página, ou carregar no botão «Experiência AR 1» e ler a imagem com o telemóvel.",
+                abrirAlvo1: true,
                 link: "ar1.html",
-                btnTexto: "Abrir Experiência AR 1",
+                btnTexto: "Abrir câmara (telemóvel)",
                 passos: [
-                    "Abre esta página <strong>Hydroscape</strong> no computador (com a imagem de capa visível no topo).",
-                    "No <strong>telemóvel</strong>, carrega em <strong>Experiência AR 1</strong> e permite o acesso à câmara.",
-                    "Aponta a câmara do telemóvel para a imagem de capa até surgir o modelo 3D.",
+                    "Podes ir lá acima ao topo da página ler a imagem em grande, <strong>ou carrega no botão «Experiência AR 1»</strong> e lê a imagem.",
+                    "No <strong>telemóvel</strong>, abre a câmara da Experiência AR 1 (<code>ar1.html</code>) e permite o acesso à câmara.",
+                    "Aponta a câmara do telemóvel para a imagem no ecrã até surgir o modelo 3D.",
                     "Interage com o modelo 3D no ecrã:<ul><li><strong>1 dedo:</strong> roda 360° na horizontal e na vertical.</li><li><strong>2 dedos:</strong> aproxima/afasta (zoom) e move para qualquer zona.</li><li><strong>Ver interior:</strong> botão no topo direito que corta o teto da casa.</li><li><strong>Tocar num móvel</strong> (sofá, cama, cadeira ou mesa): abre o preçário em baixo (desliza para a esquerda para ver mais opções).</li><li><strong>Centrar:</strong> repõe o ângulo e o zoom iniciais.</li></ul>"
                 ]
             },
@@ -645,6 +715,29 @@
         var modalAbrir = document.getElementById("modal-guia-abrir");
         var modalFechar = document.getElementById("modal-guia-fechar");
         var modalFecharBtn = document.getElementById("modal-guia-fechar-btn");
+        var modalAlvo1 = document.getElementById("modal-alvo1");
+        var btnAlvoAr1 = document.getElementById("botao-alvo-ar1");
+        var modalAlvo1Fechar = document.getElementById("modal-alvo1-fechar");
+
+        function abrirAlvo1() {
+            if (modalAlvo1) modalAlvo1.classList.add("aberto");
+        }
+
+        function fecharAlvo1() {
+            if (modalAlvo1) modalAlvo1.classList.remove("aberto");
+        }
+
+        if (btnAlvoAr1) {
+            btnAlvoAr1.addEventListener("click", abrirAlvo1);
+        }
+        if (modalAlvo1Fechar) {
+            modalAlvo1Fechar.addEventListener("click", fecharAlvo1);
+        }
+        if (modalAlvo1) {
+            modalAlvo1.addEventListener("click", function (e) {
+                if (e.target === modalAlvo1) fecharAlvo1();
+            });
+        }
 
         function abrirGuia(chave) {
             var dados = GUIAS_AR[chave];
@@ -690,7 +783,10 @@
             });
         }
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") fecharGuia();
+            if (e.key === "Escape") {
+                fecharGuia();
+                fecharAlvo1();
+            }
         });
     </script>
 </body>
