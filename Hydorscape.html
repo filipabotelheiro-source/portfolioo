@@ -190,6 +190,14 @@
         .grupo-botoes-ar { display: flex; flex-direction: column; gap: 14px; }
 
 
+        .linha-ar {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+
         .botao-ar {
             display: inline-flex;
             align-items: center;
@@ -209,6 +217,158 @@
 
 
         .botao-ar:hover { background-color: #4a1f14; transform: translateY(-2px); }
+
+
+        .botao-como-usar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            background-color: transparent;
+            color: var(--texto-castanho);
+            border: 2px solid var(--texto-castanho);
+            font-family: var(--fonte-titulos);
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+        }
+
+
+        .botao-como-usar:hover {
+            background-color: var(--texto-castanho);
+            color: var(--bg-creme);
+            transform: translateY(-2px);
+        }
+
+
+        /* MODAL COMO USAR */
+        .modal-guia {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(24, 12, 9, 0.65);
+            backdrop-filter: blur(4px);
+        }
+
+
+        .modal-guia.aberto { display: flex; }
+
+
+        .modal-guia-caixa {
+            width: min(560px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            background-color: var(--bg-creme);
+            color: var(--texto-castanho);
+            border: 2px solid var(--texto-castanho);
+            border-radius: 12px;
+            padding: 26px 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+
+
+        .modal-guia-topo {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            border-bottom: 2px solid rgba(98, 43, 28, 0.2);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+
+        .modal-guia-titulo {
+            font-family: var(--fonte-titulos);
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+
+        .modal-guia-fechar {
+            background: var(--texto-castanho);
+            color: var(--bg-creme);
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+
+        .modal-guia-alvo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(98, 43, 28, 0.06);
+            border: 1px solid rgba(98, 43, 28, 0.18);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+        }
+
+
+        .modal-guia-alvo img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(98, 43, 28, 0.25);
+            flex-shrink: 0;
+        }
+
+
+        .modal-guia-alvo-texto {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+
+        .modal-guia-alvo-texto strong {
+            display: block;
+            font-family: var(--fonte-titulos);
+            font-size: 16px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+
+        .modal-guia-passos {
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #2b221d;
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+
+        .modal-guia-passos li { margin-bottom: 8px; }
+        .modal-guia-passos ul { margin-top: 6px; padding-left: 18px; }
+        .modal-guia-passos ul li { margin-bottom: 4px; }
+
+
+        .modal-guia-acoes {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
 
         .coluna-urbanidade-mapa img { max-height: 860px; object-fit: contain; }
@@ -351,8 +511,14 @@
                         <div class="bloco-experiencias-ar">
                             <span class="rotulo-ar">EXPERIÊNCIAS AR</span>
                             <div class="grupo-botoes-ar">
-                                <a href="ar1.html" class="botao-ar">Experiência AR 1</a>
-                                <a href="Ar2/ar2.html" class="botao-ar">Experiência AR 2</a>
+                                <div class="linha-ar">
+                                    <a href="ar1.html" class="botao-ar">Experiência AR 1</a>
+                                    <button type="button" class="botao-como-usar" data-guia="ar1">Como usar</button>
+                                </div>
+                                <div class="linha-ar">
+                                    <a href="Ar2/ar2.html" class="botao-ar">Experiência AR 2</a>
+                                    <button type="button" class="botao-como-usar" data-guia="ar2">Como usar</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -388,6 +554,29 @@
     <a href="#inicio" class="botao-topo" id="botao-topo" aria-label="Voltar ao topo">↑</a>
 
 
+    <!-- MODAL DE INSTRUÇÕES DAS EXPERIÊNCIAS AR -->
+    <div class="modal-guia" id="modal-guia" role="dialog" aria-modal="true" aria-labelledby="modal-guia-titulo">
+        <div class="modal-guia-caixa">
+            <div class="modal-guia-topo">
+                <h2 class="modal-guia-titulo" id="modal-guia-titulo">Como usar</h2>
+                <button type="button" class="modal-guia-fechar" id="modal-guia-fechar" aria-label="Fechar instruções">✕</button>
+            </div>
+            <div class="modal-guia-alvo" id="modal-guia-alvo">
+                <img id="modal-guia-img" src="fundopag2.jpg" alt="Imagem alvo da experiência AR">
+                <div class="modal-guia-alvo-texto">
+                    <strong id="modal-guia-alvo-titulo">Imagem alvo</strong>
+                    <span id="modal-guia-alvo-desc"></span>
+                </div>
+            </div>
+            <ol class="modal-guia-passos" id="modal-guia-passos"></ol>
+            <div class="modal-guia-acoes">
+                <button type="button" class="botao-como-usar" id="modal-guia-fechar-btn">Fechar</button>
+                <a href="ar1.html" class="botao-ar" id="modal-guia-abrir">Abrir experiência</a>
+            </div>
+        </div>
+    </div>
+
+
     <script>
         var cab = document.getElementById("cabecalho");
         var topo = document.getElementById("botao-topo");
@@ -407,6 +596,86 @@
             cab.classList.toggle("com-fundo", s > 40);
             topo.classList.toggle("visivel", s > 500);
         }, { passive: true });
+
+
+        // Guias "Como usar" das Experiências AR 1 e AR 2
+        var GUIAS_AR = {
+            ar1: {
+                titulo: "Como usar — Experiência AR 1",
+                img: "fundopag2.jpg",
+                alvoTitulo: "Alvo 1: Imagem de capa do projeto",
+                alvoDesc: "Aponta a câmara para a imagem grande no topo desta página Hydroscape (no ecrã do computador ou impressa).",
+                link: "ar1.html",
+                btnTexto: "Abrir Experiência AR 1",
+                passos: [
+                    "Abre esta página <strong>Hydroscape</strong> no computador (com a imagem de capa visível no topo).",
+                    "No <strong>telemóvel</strong>, carrega em <strong>Experiência AR 1</strong> e permite o acesso à câmara.",
+                    "Aponta a câmara do telemóvel para a imagem de capa até surgir o modelo 3D.",
+                    "Interage com o modelo 3D no ecrã:<ul><li><strong>1 dedo:</strong> roda 360° na horizontal e na vertical.</li><li><strong>2 dedos:</strong> aproxima/afasta (zoom) e move para qualquer zona.</li><li><strong>Ver interior:</strong> botão no topo direito que corta o teto da casa.</li><li><strong>Tocar num móvel</strong> (sofá, cama, cadeira ou mesa): abre o preçário em baixo (desliza para a esquerda para ver mais opções).</li><li><strong>Centrar:</strong> repõe o ângulo e o zoom iniciais.</li></ul>"
+                ]
+            },
+            ar2: {
+                titulo: "Como usar — Experiência AR 2",
+                img: "imagens/mapa.png",
+                alvoTitulo: "Alvo 2: Mapa do projeto",
+                alvoDesc: "Aponta a câmara para a imagem do mapa (impressa em papel ou visível aqui ao lado no ecrã).",
+                link: "Ar2/ar2.html",
+                btnTexto: "Abrir Experiência AR 2",
+                passos: [
+                    "Coloca visível a imagem do <strong>mapa</strong> (impressa em papel ou aberta no ecrã do computador).",
+                    "No <strong>telemóvel</strong>, carrega em <strong>Experiência AR 2</strong> e permite o acesso à câmara.",
+                    "Aponta para o mapa: o gráfico aparece automaticamente <strong>camada por camada</strong> à frente do mapa.",
+                    "Interage com o gráfico:<ul><li><strong>1 dedo (ou clicar e arrastar no PC):</strong> roda o gráfico 360° na horizontal e na vertical.</li><li><strong>2 dedos (ou roda do rato no PC):</strong> faz zoom e move para qualquer parte.</li><li><strong>Repetir:</strong> volta a mostrar a animação camada por camada.</li><li><strong>Centrar:</strong> repõe o gráfico no centro e no tamanho inicial.</li></ul>"
+                ]
+            }
+        };
+
+        var modalGuia = document.getElementById("modal-guia");
+        var modalTitulo = document.getElementById("modal-guia-titulo");
+        var modalImg = document.getElementById("modal-guia-img");
+        var modalAlvoTitulo = document.getElementById("modal-guia-alvo-titulo");
+        var modalAlvoDesc = document.getElementById("modal-guia-alvo-desc");
+        var modalPassos = document.getElementById("modal-guia-passos");
+        var modalAbrir = document.getElementById("modal-guia-abrir");
+        var modalFechar = document.getElementById("modal-guia-fechar");
+        var modalFecharBtn = document.getElementById("modal-guia-fechar-btn");
+
+        function abrirGuia(chave) {
+            var dados = GUIAS_AR[chave];
+            if (!dados || !modalGuia) return;
+            modalTitulo.textContent = dados.titulo;
+            modalImg.src = dados.img;
+            modalImg.alt = dados.alvoTitulo;
+            modalAlvoTitulo.textContent = dados.alvoTitulo;
+            modalAlvoDesc.textContent = dados.alvoDesc;
+            modalAbrir.href = dados.link;
+            modalAbrir.textContent = dados.btnTexto;
+            modalPassos.innerHTML = dados.passos.map(function (p) {
+                return "<li>" + p + "</li>";
+            }).join("");
+            modalGuia.classList.add("aberto");
+        }
+
+        function fecharGuia() {
+            if (modalGuia) modalGuia.classList.remove("aberto");
+        }
+
+        document.querySelectorAll(".botao-como-usar[data-guia]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                abrirGuia(btn.getAttribute("data-guia"));
+            });
+        });
+
+        if (modalFechar) modalFechar.addEventListener("click", fecharGuia);
+        if (modalFecharBtn) modalFecharBtn.addEventListener("click", fecharGuia);
+        if (modalGuia) {
+            modalGuia.addEventListener("click", function (e) {
+                if (e.target === modalGuia) fecharGuia();
+            });
+        }
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") fecharGuia();
+        });
     </script>
 </body>
 </html>
