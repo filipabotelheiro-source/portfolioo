@@ -571,6 +571,7 @@
             <ol class="modal-guia-passos" id="modal-guia-passos"></ol>
             <div class="modal-guia-acoes">
                 <button type="button" class="botao-como-usar" id="modal-guia-fechar-btn">Fechar</button>
+                <a href="imagens/mapa.png" download="mapa-alvo-ar2.png" class="botao-como-usar" id="modal-guia-download" style="display: none;">Descarregar mapa</a>
                 <a href="ar1.html" class="botao-ar" id="modal-guia-abrir">Abrir experiência</a>
             </div>
         </div>
@@ -617,14 +618,18 @@
             ar2: {
                 titulo: "Como usar — Experiência AR 2",
                 img: "imagens/mapa.png",
-                alvoTitulo: "Alvo 2: Mapa do projeto",
-                alvoDesc: "Aponta a câmara para a imagem do mapa (impressa em papel ou visível aqui ao lado no ecrã).",
+                alvoTitulo: "Alvo 2: Mapa para imprimir",
+                alvoDesc: "Esta experiência funciona com o mapa físico em papel. Descarrega e imprime a imagem do mapa antes de apontares a câmara.",
+                download: "imagens/mapa.png",
+                downloadNome: "mapa-alvo-ar2.png",
+                downloadTexto: "Descarregar mapa",
                 link: "Ar2/ar2.html",
                 btnTexto: "Abrir Experiência AR 2",
                 passos: [
-                    "Coloca visível a imagem do <strong>mapa</strong> (impressa em papel ou aberta no ecrã do computador).",
+                    "<strong>Descarrega e imprime</strong> a imagem do mapa usando o botão <strong>Descarregar mapa</strong> abaixo.",
+                    "Coloca a folha impressa numa superfície plana e bem iluminada.",
                     "No <strong>telemóvel</strong>, carrega em <strong>Experiência AR 2</strong> e permite o acesso à câmara.",
-                    "Aponta para o mapa: o gráfico aparece automaticamente <strong>camada por camada</strong> à frente do mapa.",
+                    "Aponta para o mapa impresso: o gráfico aparece automaticamente <strong>camada por camada</strong> à frente do mapa.",
                     "Interage com o gráfico:<ul><li><strong>1 dedo (ou clicar e arrastar no PC):</strong> roda o gráfico 360° na horizontal e na vertical.</li><li><strong>2 dedos (ou roda do rato no PC):</strong> faz zoom e move para qualquer parte.</li><li><strong>Repetir:</strong> volta a mostrar a animação camada por camada.</li><li><strong>Centrar:</strong> repõe o gráfico no centro e no tamanho inicial.</li></ul>"
                 ]
             }
@@ -636,6 +641,7 @@
         var modalAlvoTitulo = document.getElementById("modal-guia-alvo-titulo");
         var modalAlvoDesc = document.getElementById("modal-guia-alvo-desc");
         var modalPassos = document.getElementById("modal-guia-passos");
+        var modalDownload = document.getElementById("modal-guia-download");
         var modalAbrir = document.getElementById("modal-guia-abrir");
         var modalFechar = document.getElementById("modal-guia-fechar");
         var modalFecharBtn = document.getElementById("modal-guia-fechar-btn");
@@ -648,6 +654,16 @@
             modalImg.alt = dados.alvoTitulo;
             modalAlvoTitulo.textContent = dados.alvoTitulo;
             modalAlvoDesc.textContent = dados.alvoDesc;
+            if (modalDownload) {
+                if (dados.download) {
+                    modalDownload.href = dados.download;
+                    modalDownload.setAttribute("download", dados.downloadNome || "");
+                    modalDownload.textContent = dados.downloadTexto || "Descarregar";
+                    modalDownload.style.display = "inline-flex";
+                } else {
+                    modalDownload.style.display = "none";
+                }
+            }
             modalAbrir.href = dados.link;
             modalAbrir.textContent = dados.btnTexto;
             modalPassos.innerHTML = dados.passos.map(function (p) {
