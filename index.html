@@ -238,14 +238,15 @@
         }
 
         /* SOBRE MIM */
-        .sobre {
-            max-width: 980px;
+        .sobre.contentor {
+            width: min(1280px, 88%);
+            max-width: none;
         }
 
         .texto-biografia {
-            font-size: clamp(21px, 2.5vw, 32px);
-            line-height: 1.55;
-            text-align: justify;
+            font-size: clamp(17px, 1.5vw, 21px);
+            line-height: 1.7;
+            text-align: left;
         }
 
         /* GRELHA DE PROJETOS */
@@ -412,7 +413,7 @@
             .menu-principal a { font-size: 24px; }
             .navegacao-lateral { display: none; }
             .capa { height: 80vh; min-height: 420px; }
-            .texto-biografia { font-size: 20px; text-align: left; }
+            .texto-biografia { font-size: 17px; text-align: left; }
             .grelha-projetos { grid-template-columns: 1fr; gap: 32px; }
             .cartao-projeto h3 { font-size: 28px; }
             .ferramentas { padding-bottom: 80px; }
