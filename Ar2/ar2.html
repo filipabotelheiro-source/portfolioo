@@ -119,41 +119,6 @@
       }
     });
 
-    // Coloca o fundo fixo do alvo 2 (mapa.png) atrás, separado do gráfico
-    AFRAME.registerComponent('fundo-alvo-ar2', {
-      init: function () {
-        var el = this.el;
-        var larguraMapa = 0.92;
-        var alturaMapa = larguraMapa * (1080 / 638);
-
-        var baseGeo = new THREE.PlaneGeometry(larguraMapa, alturaMapa);
-        var baseMat = new THREE.MeshBasicMaterial({ color: 0xf7f3e7, side: THREE.DoubleSide });
-        var baseMesh = new THREE.Mesh(baseGeo, baseMat);
-        baseMesh.position.set(0, 0, 0);
-        el.object3D.add(baseMesh);
-
-        var loader = new THREE.TextureLoader();
-        loader.load('../imagens/mapa.png', function (texMapa) {
-          if (THREE.SRGBColorSpace) {
-            texMapa.colorSpace = THREE.SRGBColorSpace;
-          } else {
-            texMapa.encoding = THREE.sRGBEncoding;
-          }
-          var mapaGeo = new THREE.PlaneGeometry(larguraMapa, alturaMapa);
-          var mapaMat = new THREE.MeshBasicMaterial({
-            map: texMapa,
-            transparent: true,
-            opacity: 0.65,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          });
-          var mapaMesh = new THREE.Mesh(mapaGeo, mapaMat);
-          mapaMesh.position.set(0, 0, 0.002);
-          el.object3D.add(mapaMesh);
-        });
-      }
-    });
-
     // Compõe p01.png..p13.png num único PNG transparente flutuante e anima camada por camada
     AFRAME.registerComponent('montar-grafico-ar2', {
       init: function () {
@@ -332,7 +297,7 @@
           panY = Math.max(-maxPan, Math.min(maxPan, panY));
           elPitch.object3D.scale.set(zoomAtual, zoomAtual, zoomAtual);
           if (elPan) {
-            elPan.object3D.position.set(panX, panY, 0.55);
+            elPan.object3D.position.set(panX, panY, 0.08);
           }
         }
 
@@ -540,11 +505,8 @@
     device-orientation-permission-ui="enabled: false">
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
     <a-entity id="alvo" mindar-image-target="targetIndex: 0" gestor-alvo-ar2>
-      <!-- Fundo fixo do alvo 2 (não roda nem se mistura com o gráfico) -->
-      <a-entity id="fundo-alvo2" position="0 0 0" fundo-alvo-ar2></a-entity>
-
-      <!-- Gráfico separado a flutuar à frente do fundo (roda 360° e dá zoom sem bater no fundo) -->
-      <a-entity id="suporte-pan" position="0 0 0.55">
+      <!-- Gráfico transparente (p01-p13) sobre o alvo impresso, sem fundo (roda 360° e dá zoom) -->
+      <a-entity id="suporte-pan" position="0 0 0.08">
         <a-entity id="suporte-pitch" position="0 0 0" rotation="0 0 0" rodar-zoom-ar2>
           <a-entity id="suporte-yaw" position="0 0 0" rotation="0 0 0">
             <a-entity id="grafico-ar2" montar-grafico-ar2></a-entity>
